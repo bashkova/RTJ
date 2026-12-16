@@ -1,0 +1,749 @@
+{
+  "source_commit": "1e4e6a7744ed1882c4f0c1fe3ea3f7fbfb5951da",
+  "train": "exp1_N16",
+  "validation": "exp2_N16",
+  "history_s": 2,
+  "step_s": 0.2,
+  "delays_ms": [
+    0,
+    40,
+    80,
+    200
+  ],
+  "coefficients": {
+    "base": {
+      "omega": -0.8817995939836883,
+      "mean_spin": 0.8763630055846061,
+      "wall_omega": -0.02055201926471749,
+      "wall_mean": 0.021770880237103787,
+      "wall_sin": -0.0334608421876131
+    },
+    "selected": {
+      "omega": -0.8817995939836883,
+      "mean_spin": 0.8763630055846061,
+      "wall_omega": -0.02055201926471749,
+      "wall_mean": 0.021770880237103787,
+      "wall_sin": -0.0334608421876131
+    },
+    "forced_pair": {
+      "omega": -0.8817391935902675,
+      "mean_spin": 0.8762852060922841,
+      "wall_omega": -0.020642684846645495,
+      "wall_mean": 0.021917148875789702,
+      "wall_sin": -0.03399974517466497,
+      "align_sin_200ms": 0.00578451477052067
+    }
+  },
+  "candidates": [
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin"
+      ],
+      "rmse": 0.9397604749294006
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_0ms"
+      ],
+      "rmse": 0.9398417542127147
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_0ms"
+      ],
+      "rmse": 0.9398755992487335
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "proximity_omega_0ms"
+      ],
+      "rmse": 0.9400286837379005
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "bearing_sin_0ms"
+      ],
+      "rmse": 0.9399170232579177
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "align_sin_0ms"
+      ],
+      "rmse": 0.9398800607500025
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_0ms",
+        "sum_spin_0ms"
+      ],
+      "rmse": 0.9398183857784128
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_0ms",
+        "proximity_omega_0ms"
+      ],
+      "rmse": 0.9399717489085138
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_0ms",
+        "bearing_sin_0ms"
+      ],
+      "rmse": 0.9399470093196477
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_0ms",
+        "align_sin_0ms"
+      ],
+      "rmse": 0.9399692363350922
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_0ms",
+        "proximity_omega_0ms"
+      ],
+      "rmse": 0.9400035509907646
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_0ms",
+        "bearing_sin_0ms"
+      ],
+      "rmse": 0.9400911888036327
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_0ms",
+        "align_sin_0ms"
+      ],
+      "rmse": 0.9399931284699561
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "proximity_omega_0ms",
+        "bearing_sin_0ms"
+      ],
+      "rmse": 0.9401538946801405
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "proximity_omega_0ms",
+        "align_sin_0ms"
+      ],
+      "rmse": 0.9401628117218533
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "bearing_sin_0ms",
+        "align_sin_0ms"
+      ],
+      "rmse": 0.9400144970455256
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_40ms"
+      ],
+      "rmse": 0.9398286526264191
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_40ms"
+      ],
+      "rmse": 0.9398161388332718
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "proximity_omega_40ms"
+      ],
+      "rmse": 0.9401021222775053
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "bearing_sin_40ms"
+      ],
+      "rmse": 0.9398662677756323
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "align_sin_40ms"
+      ],
+      "rmse": 0.9397865169661272
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_40ms",
+        "sum_spin_40ms"
+      ],
+      "rmse": 0.9398289194957746
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_40ms",
+        "proximity_omega_40ms"
+      ],
+      "rmse": 0.9399701660951808
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_40ms",
+        "bearing_sin_40ms"
+      ],
+      "rmse": 0.9398968938600157
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_40ms",
+        "align_sin_40ms"
+      ],
+      "rmse": 0.9398574299584467
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_40ms",
+        "proximity_omega_40ms"
+      ],
+      "rmse": 0.9401019830329695
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_40ms",
+        "bearing_sin_40ms"
+      ],
+      "rmse": 0.9399479685814373
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_40ms",
+        "align_sin_40ms"
+      ],
+      "rmse": 0.9398419556744926
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "proximity_omega_40ms",
+        "bearing_sin_40ms"
+      ],
+      "rmse": 0.9401854449272932
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "proximity_omega_40ms",
+        "align_sin_40ms"
+      ],
+      "rmse": 0.9401335968765947
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "bearing_sin_40ms",
+        "align_sin_40ms"
+      ],
+      "rmse": 0.9398842461876626
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_80ms"
+      ],
+      "rmse": 0.9398998079858885
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_80ms"
+      ],
+      "rmse": 0.9397904508405773
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "proximity_omega_80ms"
+      ],
+      "rmse": 0.9400597404940639
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "bearing_sin_80ms"
+      ],
+      "rmse": 0.9398635857456538
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "align_sin_80ms"
+      ],
+      "rmse": 0.9397603339389542
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_80ms",
+        "sum_spin_80ms"
+      ],
+      "rmse": 0.9398981351025145
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_80ms",
+        "proximity_omega_80ms"
+      ],
+      "rmse": 0.9399684181949237
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_80ms",
+        "bearing_sin_80ms"
+      ],
+      "rmse": 0.9399789093527932
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_80ms",
+        "align_sin_80ms"
+      ],
+      "rmse": 0.939899778987823
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_80ms",
+        "proximity_omega_80ms"
+      ],
+      "rmse": 0.9400584114398802
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_80ms",
+        "bearing_sin_80ms"
+      ],
+      "rmse": 0.9399097026075351
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_80ms",
+        "align_sin_80ms"
+      ],
+      "rmse": 0.9397902980463069
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "proximity_omega_80ms",
+        "bearing_sin_80ms"
+      ],
+      "rmse": 0.940148324992528
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "proximity_omega_80ms",
+        "align_sin_80ms"
+      ],
+      "rmse": 0.9400598167035277
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "bearing_sin_80ms",
+        "align_sin_80ms"
+      ],
+      "rmse": 0.9398639230770298
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_200ms"
+      ],
+      "rmse": 0.9399275690599177
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_200ms"
+      ],
+      "rmse": 0.9398409096511173
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "proximity_omega_200ms"
+      ],
+      "rmse": 0.939992422797608
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "bearing_sin_200ms"
+      ],
+      "rmse": 0.9398314347785952
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "align_sin_200ms"
+      ],
+      "rmse": 0.9397557091045851
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_200ms",
+        "sum_spin_200ms"
+      ],
+      "rmse": 0.9399422666410016
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_200ms",
+        "proximity_omega_200ms"
+      ],
+      "rmse": 0.9399452696797649
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_200ms",
+        "bearing_sin_200ms"
+      ],
+      "rmse": 0.9399916499840414
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "count_omega_200ms",
+        "align_sin_200ms"
+      ],
+      "rmse": 0.9399207059085383
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_200ms",
+        "proximity_omega_200ms"
+      ],
+      "rmse": 0.9400112277638556
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_200ms",
+        "bearing_sin_200ms"
+      ],
+      "rmse": 0.939940284500968
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "sum_spin_200ms",
+        "align_sin_200ms"
+      ],
+      "rmse": 0.9398362594288426
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "proximity_omega_200ms",
+        "bearing_sin_200ms"
+      ],
+      "rmse": 0.9400579401994057
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "proximity_omega_200ms",
+        "align_sin_200ms"
+      ],
+      "rmse": 0.9399858121915082
+    },
+    {
+      "terms": [
+        "omega",
+        "mean_spin",
+        "wall_omega",
+        "wall_mean",
+        "wall_sin",
+        "bearing_sin_200ms",
+        "align_sin_200ms"
+      ],
+      "rmse": 0.9398258349936003
+    }
+  ]
+}

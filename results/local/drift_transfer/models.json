@@ -1,0 +1,63 @@
+{
+  "source": "exp1_N16",
+  "source_commit": "1e4e6a7744ed1882c4f0c1fe3ea3f7fbfb5951da",
+  "horizon_s": 0.2,
+  "sweep_warmup_s": 2,
+  "diameter_cm": 4.87,
+  "alpha": 1.1,
+  "wall_band": 0.25,
+  "gap_frames": 0,
+  "training_origins": 43696,
+  "coefficients": {
+    "base": {
+      "velocity": 0.5836483539408641,
+      "heading": 0.2986073557268374,
+      "turn": 1.2365745203541731,
+      "wall": 0.27793770347442104,
+      "wall_closing": 0.3160906623401605
+    },
+    "local": {
+      "velocity": 0.6292467649294585,
+      "heading": 0.31605937587719213,
+      "turn": 1.2388390654907457,
+      "wall": 0.41351007743103474,
+      "wall_closing": 0.34725784453459063,
+      "outward": 0.47190738188330383,
+      "closing": 0.3485428568318027
+    }
+  },
+  "sensitivity": {
+    "gap_frames": 1,
+    "training_origins": 43680,
+    "coefficients": {
+      "base": {
+        "velocity": 0.5323235452047849,
+        "heading": 0.3074447671350485,
+        "turn": 1.3205034945881744,
+        "wall": 0.3067811834920329,
+        "wall_closing": 0.3299414597943941
+      },
+      "local": {
+        "velocity": 0.5770086689727619,
+        "heading": 0.3260666797922414,
+        "turn": 1.321318630981742,
+        "wall": 0.4451532792915069,
+        "wall_closing": 0.36023385479655184,
+        "outward": 0.5044849572965903,
+        "closing": 0.33442768260042494
+      }
+    }
+  },
+  "external_calibration": {
+    "source": "N40_PWM20_D40",
+    "radius_cm": 20.0,
+    "px_per_cm": 44.38705711286552,
+    "pwm": 20,
+    "center_px": [
+      1919.8325699450072,
+      1044.864078562347
+    ],
+    "calibration_frames": 1250,
+    "first_used_s": 50.0
+  }
+}
