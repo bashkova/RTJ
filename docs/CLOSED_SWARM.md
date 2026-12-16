@@ -1,113 +1,96 @@
-# Can the local rules reproduce a swarm?
+# Transfer from three robots to a larger swarm
 
-Each run starts with two seconds of tracked motion. From then on, the robots move and turn using their own simulated states. Their neighbours change as the simulation advances. We compare these runs with the recordings on the same 0.20 s grid.
+We fitted one velocity equation and one spin equation to three recordings of three robots each. We then held the coefficients fixed and tested groups of 4, 6, 8, 10, 12, 16, 20, 24, 30 and 40 robots. The [reference fit](DRIFT_TRANSFER.md) uses 16 robots from the first series.
 
-[Statistics by run](../results/simulation/closed/statistics.csv) · [Position errors](../results/simulation/closed/positions.csv) · [Settings and coefficients](../results/simulation/closed/settings.json) · [Notes in Russian](NOTES.ru.md)
+[Coefficients and training counts](../results/simulation/transfer/fit.json) · [Velocity errors](../results/simulation/transfer/velocity.csv) · [Simulation statistics](../results/simulation/transfer/simulation.csv) · [Notes in Russian](NOTES.ru.md)
 
-## From a velocity forecast to a trajectory
+## What the model learns
 
-We took the [velocity rule](DRIFT_TRANSFER.md) and [change in spin](SPIN_TRANSFER.md#one-equation-for-all-robots) fitted on sweep 1 at 16 robots. Sweep 2 at 16 robots supplied the angular model selection data. The angular equation uses recent spin, a two-second mean and wall terms. Neighbours enter the velocity equation.
-
-At step $k$ every robot uses the same snapshot of the swarm. Let $F_i$ and $G_i$ be the two fitted predictions, $H=0.20$ s and $P$ the geometric correction applied to all centres together. With optional residuals $\xi^v$ and $\xi^\omega$, the [update](../rtj/simulation/closed.py) is
+We kept the terms from the 16-robot equations and [estimated their coefficients](../rtj/simulation/transfer.py) by ordinary least squares on the three-robot recordings. The 40-robot recording had already been examined in the earlier study. We build time windows within each recording before pooling the observations. Each robot uses its previous velocity, heading, recent turn and proximity to the wall. The **pair model** adds a velocity contribution from each neighbour within 5.357 cm, measured between centres. For the three-robot fit the sum is
 
 $$
-\begin{aligned}
-m_{i,k} &= (\theta_{i,k}-\theta_{i,k-10})/(10H), \\
-\omega_{i,k+1} &= \omega_{i,k} + G_i(\omega_{i,k},m_{i,k},W_{i,k},\psi_{i,k}) + \xi^\omega_{i,k}, \\
-\theta_{i,k+1} &= \theta_{i,k}+ H\omega_{i,k+1}, \\
-p_{k+1} &= P\big(p_k+H(F_k+\xi^v_k)\big), \\
-v_{i,k+1} &= (p_{i,k+1}-p_{i,k})/H .
-\end{aligned}
+\sum_{j\ne i,\ r_{ij}<5.357\,\mathrm{cm}}
+(0.2814 + 0.3975\,c_{ij})\,u_{ij}.
 $$
 
-The initial speed vector comes from the last 0.20 s displacement. We initialise spin with a straight-line fit to the last 10 angle samples at 50 Hz or 5 at 25 Hz. The angular target is a **change in speed** in rad/s, so it enters the update directly. Integrating the new slope as a constant over one step is an approximation. This is a discrete system with memory.
+Here $r_{ij}$ is the distance between centres, $u_{ij}$ is the unit vector from robot $j$ towards robot $i$, and $c_{ij}$ is their approach speed in cm/s along that line, clipped at zero. The [control](../rtj/local/drift_transfer.py) refits the remaining velocity terms on the same recordings. Both use the same [spin equation](SPIN_TRANSFER.md#one-equation-for-all-robots), which depends on recent rotation and the wall.
 
-All models share the same disk constraints. We clip centres to a radius of 17.565 cm and split each overlap correction equally between the two disks. Iteration stops when the maximum penetration is at most 0.00001 cm or fails after 500 iterations. The initial tracked positions are left intact. The constraints apply at step endpoints and do not resolve impact times or forces. We record how often and how far they move a proposed endpoint.
+Adding pair contributions is a modelling assumption. Count each robot at each eligible frame once. The last row shows how often the sum must accommodate two or more neighbours.
 
-## What the controls change
+| Number of neighbours | Training, 3 robots | Test, 40 robots |
+| --- | ---: | ---: |
+| 0 | 23,867 | 36,399 |
+| 1 | 700 | 97,012 |
+| 2 or more | 12 (0.049%) | 146,189 (52.29%) |
 
-| Label in CSV | Motion and residuals |
-| --- | --- |
-| `local` | Both fitted rules, zero residuals |
-| `base` | Refit velocity without the two neighbour terms, same spin and constraints |
-| `fixed` | Local velocity with spin held at each robot's initial two-second mean |
-| `noisy`, `noisy_base` | Same random draws for the two velocity models, independent across robots and steps, expressed in the moving body frame |
-| `body_block` | Ten consecutive residuals from one training robot, expressed in the moving body frame |
-| `arena_iid`, `arena_block` | Residuals in arena coordinates, rotated by one random angle per draw or per two-second block |
-| `anchored` | Same draws as `arena_block`. Replace the rolling mean in the angular equation by the initial two-second mean. Spin still responds to the wall and to residuals |
+The 12 training observations came from three short episodes. They offer little evidence about interactions specific to a group of three. A pair within the distance threshold can still have a gap between the bodies.
 
-The residual pool contains 42,256 aligned triples from the 16-robot fit stage. We centre the two components of the velocity error and the angular error and sample them jointly. Consecutive entries in a block are 10 camera frames apart. Residuals include tracking errors and unresolved motion. Treating them as process noise is an exploratory assumption. The block and fixed-reference variants were examined after looking at rollout errors.
+## One-step prediction
 
-## Test recordings
+Each prediction uses measured history through the current frame to estimate mean velocity over the next 0.20 s. We score every eligible robot and frame before any geometric correction. The table gives vector RMSE in cm/s for the separate 40-robot recording. Lower values indicate smaller errors.
 
-We use PWM 20 and a 40 cm arena throughout. In [sweep 3](../data/README.md), we discard the first two seconds of each stage, initialise for two seconds and score the next 50 seconds. The published camera calibration uses positions from stages with 20 to 30 robots. In the separate 25 Hz recording `N40_PWM20_D40`, the first 50 seconds calibrate the camera. Two seconds of history then leave 277.8 seconds on the simulation grid.
-
-Each size has one launch. The eight sweep stages share robots. Seeds 42 through 49 give repeated simulations of the same initial conditions. We average each statistic over seeds before computing absolute errors by size. These runs cannot establish uncertainty across independent recordings.
-
-## Results over the first 50 seconds
-
-![Measured and simulated speed, proximity and displacement across nine swarm sizes](../results/simulation/closed/summary.svg)
-
-For $N=6,8,10,12,16,20,24,30$, the median absolute error in the fraction of robots with a neighbour fell from **12.7 to 0.8 percentage points** when we added the fitted neighbour terms to the stochastic control. The corresponding error for the largest connected component fell from 4.5 to 1.6 points. Mean speed error fell from 0.250 to 0.106 cm/s. The deterministic local rule missed proximity by 29.1 points.
-
-A pair forms an edge when the distance between its centres is less than $1.10D=5.357$ cm. *Nearby* averages the fraction of robots with at least one edge. *Largest* averages the size of the largest connected component divided by $N$. The ten-second mean squared displacement (MSD) averages $\|p_i(t+10)-p_i(t)\|^2$ over all eligible starts and robots. It measures how far a robot travels from its own starting point over that interval, independently in each trajectory.
-
-### Separate recording with 40 robots
-
-| Model | Speed, cm/s | Mean absolute spin, rad/s | Nearby | Largest | MSD at 10 s, cm² |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Recording | 2.62 | 3.79 | 86.7% | 45.0% | 4.95 |
-| `base` | 1.09 | 3.32 | 97.5% | 85.9% | 0.54 |
-| `local` | 1.25 | 3.33 | 84.3% | 35.7% | 0.68 |
-| `noisy_base` | 1.98 | 3.48 | 96.0% | 83.3% | 13.78 |
-| `noisy` | 2.16 | 3.48 | 92.7% | 67.4% | 13.48 |
-| `body_block` | 2.28 | 3.34 | 93.6% | 72.1% | 19.68 |
-| `arena_iid` | 2.14 | 3.48 | 92.5% | 67.2% | 13.82 |
-| `arena_block` | 2.26 | 3.33 | 92.3% | 65.3% | 9.39 |
-| `anchored` | 2.30 | 3.71 | 92.3% | 64.3% | 9.45 |
-
-The deterministic local rule keeps robots close to their starting points. Independent residuals increase speed but let the robots travel too far. Preserving two seconds of residuals in arena coordinates reduces the ten-second MSD from 13.82 to 9.39 cm². Preserving them in rotating body coordinates increases it from 13.48 to 19.68 cm². Even the arena blocks overestimate displacement at every tested size.
-
-The fitted neighbours reduce excessive clustering relative to the refitted control. Constraints still move 71.5% of the proposed robot positions in `noisy` and 18.5% in `local`. At this density the geometric correction makes a substantial contribution to the dynamics.
-
-## What happens over 277.8 seconds?
-
-At 40 robots the deterministic model slows down from 1.25 to 0.71 cm/s between the first and last 50 seconds. In the recording the speed changes from 2.62 to 2.61 cm/s. The model's mean absolute spin falls from 3.33 to 1.18 rad/s. With spin held constant the last-window speed is 1.34 cm/s.
-
-For each robot we compare the sign of its mean spin in the last 50 seconds with the sign in the initial two seconds. Temporary reversals within a window do not count as a change of mean direction.
-
-| Last 50 s | Mean absolute spin, rad/s | Opposite direction | Largest | MSD at 10 s, cm² |
+| Training group | Pair model | Control | Zero velocity | Previous velocity |
 | --- | ---: | ---: | ---: | ---: |
-| Recording | 3.78 | 0% | 48.4% | 5.59 |
-| Independent residuals | 3.31 | 36.9% | 68.7% | 14.56 |
-| Arena blocks | 2.67 | 31.9% | 64.4% | 9.96 |
-| Arena blocks with initial spin reference | 3.72 | 0% | 63.7% | 9.49 |
+| 3 | 3.066 | 3.394 | 2.994 | 3.850 |
+| 16 | 2.880 | 3.191 | 2.994 | 3.850 |
 
-Holding the initial reference fixed preserves the mean direction in all eight runs. The same change leaves the largest component too large. A candidate model for spin can therefore pass a directional check while failing a collective one. A useful next test would compare relative motion along and across the line of centres during encounters, including the duration of each encounter.
+For the three-robot fit, pair terms reduced RMSE by 9.65% relative to the refitted control. Predicting zero displacement still gave a smaller error. At each tested stage from 4 to 30 robots, the three-robot fit had lower overall RMSE than all three controls.
 
-## Position accuracy
+## Autonomous simulation
 
-For this single 40-robot launch, position RMSE for the deterministic local model is 0.54 cm after 0.20 s, 1.64 cm after 2 s and 4.42 cm after 50 s. Keeping every centre at its initial position gives 0.61, 1.46 and 4.54 cm. Both stay below one body diameter over 50 seconds. This threshold alone gives little evidence of trajectory prediction in a crowded arena.
+The [simulator](../rtj/simulation/closed.py) starts from two seconds of tracking. Every 0.20 s, all robots update from the same simulated state. Each adds its predicted spin change to its current angular velocity, advances its heading with that new velocity and proposes a displacement using its predicted translational velocity. Subsequent steps use the corrected positions and recompute velocities and neighbours. Neither run adds noise or reads further observations.
 
-[Position errors](../results/simulation/closed/positions.csv) keep robot IDs fixed. An empty `first_diameter_s` means the threshold was never reached in the first 50 seconds. The [collective statistics](../rtj/simulation/collective.py) use endpoints after launch for occupancy, ten equal-width radial bins for the distance from the centre and half the sum of absolute bin differences for radial total variation. Velocity and spin use differences of positions and unwrapped angles on the common time grid.
+Both models limit each centre to a radius of 17.565 cm and split overlap corrections equally between the two disks. The solver allows up to 5,000 iterations per step and requires penetration of at most 0.00001 cm. These constraints act at step endpoints. They do not model impact timing or forces. The control still includes these geometric interactions. Its first step to exceed the earlier 500-iteration limit occurs at 269.4 s with the three-robot fit. We increased the iteration budget while keeping the tolerance unchanged. The first 50 seconds were unaffected.
+
+### First 50 seconds with 40 robots
+
+| Run | Mean speed (cm/s) | Mean absolute spin (rad/s) | With a neighbour | MSD at 10 s (cm²) | Corrected positions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Experiment | 2.62 | 3.79 | 86.7% | 4.95 | — |
+| Pair model, fit on 3 | 1.66 | 2.70 | 94.3% | 2.05 | 59.5% |
+| Control, fit on 3 | 1.64 | 2.76 | 97.6% | 2.12 | 80.7% |
+| Pair model, fit on 16 | 1.25 | 3.33 | 84.3% | 0.68 | 18.5% |
+| Control, fit on 16 | 1.09 | 3.32 | 97.5% | 0.54 | 58.0% |
+
+We average the share of robots with at least one neighbour over step endpoints. Mean squared displacement (MSD) averages the squared distance between each robot’s positions ten seconds apart. The correction rate counts proposed positions moved more than 0.00001 cm. Both pair models underestimate speed and displacement. The 16-robot fit has the lowest one-step error and the smaller ten-second MSD of the two.
+
+## Recordings and limits
+
+All runs use PWM 20 in a 40 cm arena. The stages up to 30 robots come from series 3 at 50 Hz. We discard two seconds at each stage. The series shares robots with the training data, and [camera calibration](../data/README.md#growing-swarms) uses stages with 20 to 30 robots. The separate 40-robot recording runs at 25 Hz. We exclude its first 50 seconds for calibration.
+
+Each size has one simulation start. The simulation table covers the first 50 seconds after initialisation. The one-step table uses all eligible frames, with overlapping windows. Swarm size and density change together. These recordings cannot isolate their effects.
 
 ## Reproduce
 
-From the repository root, install the standard requirements and fetch the verified sweeps. The saved coefficient files are sufficient for this run.
+From the repository root, install the dependencies and download the three verified archives.
 
 ```bash
 python -m pip install -r requirements.txt
 python -m rtj.io.sweeps
-python -m rtj.simulation.run_closed --workers 4 --out runs/closed
-python -m rtj.reports.closed_view --input runs/closed/traces.npz --out runs/closed/view.html
+python -m rtj.simulation.transfer
+python -m rtj.reports.closed_view
 ```
 
-Open `runs/closed/view.html` locally. Pick a size, a model and a robot to compare its path against the recording. The viewer stores the measured tracks, two deterministic runs and seed 42 for three stochastic runs. The video shows the first 50 seconds of the recording, the local rule and independent residuals at twice real time. Video interpolation affects display only.
+Open `runs/transfer/RTJ_swarm.html` offline to compare **Experiment**, **Pair model** and **Control**. Switch between fits on 3 and 16 robots and choose a test size. The viewer covers 50 seconds for each sweep stage and 277.8 seconds for 40 robots.
 
-The chart and video are optional. Video rendering needs DejaVu Sans and FFmpeg with libx264.
+The video shows the first 50 seconds with 40 robots at twice real time. Rendering requires FFmpeg with libx264 and either IBM Plex Sans or DejaVu Sans.
 
 ```bash
-python -m pip install matplotlib "Pillow>=9.1"
+python -m pip install "Pillow>=9.1"
+python -m rtj.reports.closed_video
+python -m rtj.reports.closed_video --fit 16 --out runs/transfer/RTJ_N40_fit16.mp4
+```
+
+Both exporters read `runs/transfer/traces.npz` by default. The first video command writes `runs/transfer/RTJ_N40.mp4` using the three-robot fit. Use `--input` and `--out` to change the paths.
+
+## Earlier noise experiments
+
+The [earlier runs](../results/simulation/closed/statistics.csv) explored adding sampled training residuals to the 16-robot fit. Residuals include tracking errors and unresolved motion. We tried block sampling and a fixed spin reference after inspecting the simulations. These exploratory variants remain separate from the viewer and video.
+
+[Run settings](../results/simulation/closed/settings.json) · [Position errors](../results/simulation/closed/positions.csv) · [Summary figure](../results/simulation/closed/summary.svg)
+
+```bash
+python -m rtj.simulation.run_closed --workers 4 --out runs/closed
+python -m pip install matplotlib
 python -m rtj.reports.closed_summary --input runs/closed/statistics.csv --out runs/closed/summary.svg
-python -m rtj.reports.closed_video --input runs/closed/traces.npz --out runs/closed/RTJ_N40.mp4
 ```

@@ -1,5 +1,6 @@
-"""Render a 50-second comparison from the saved tracks. Requires Pillow and FFmpeg."""
+"""Render 50 s of measured and simulated motion with Pillow and FFmpeg."""
 import argparse
+from itertools import chain
 from pathlib import Path
 import subprocess
 
@@ -7,89 +8,141 @@ import numpy as np
 
 from rtj.reports.closed_view import CONTACT, DIAMETER, STEP
 
-W, H = 1600, 900
-TICKS = 250
-PLOTS = [("observed", "Recording", "Measured tracks"),
-         ("local", "Local rule", "Deterministic simulation"),
-         ("noisy", "Local rule + residuals", "Independent draws, seed 42")]
-INK, GREY, LIGHT = "#122e44", "#4b6476", "#d9e3ea"
-TEAL, ORANGE = "#087d77", "#bd552b"
+W, H = 1920, 1080
+SECONDS, FPS, PLAYBACK = 50, 30, 2
+STEPS = round(SECONDS / STEP)
+PER_STEP = round(FPS * STEP / PLAYBACK)
+CENTRES = (348, 960, 1572)
+INK, GREY, RULE = "#20262b", "#545e65", "#d9dfe2"
+BLUE, ORANGE = "#245494", "#bf542c"
 
 
 def panel(data, n, key):
-    p = data[f"n{n}_{key}_pos"][:TICKS+1]
-    a = data[f"n{n}_{key}_angle"][:TICKS+1]
-    v = np.linalg.norm(np.diff(p, axis=0), axis=-1).mean(axis=1)/STEP
-    r = np.linalg.norm(p[1:, :, None] - p[1:, None, :], axis=-1)
+    """Cumulative means start at the first completed step."""
+    p = data[f"n{n}_{key}_pos"][:STEPS + 1]
+    a = data[f"n{n}_{key}_angle"][:STEPS + 1]
+    if p.shape != (STEPS + 1, n, 2) or a.shape != p.shape[:2]:
+        raise ValueError(f"Expected {SECONDS} s of positions and headings for {key}")
+    speed = np.linalg.norm(np.diff(p, axis=0), axis=-1).mean(axis=1) / STEP
+    distance = np.linalg.norm(p[1:, :, None] - p[1:, None, :], axis=-1)
     i = np.arange(n)
-    r[:, i, i] = np.inf
-    contacts = (r < CONTACT).any(axis=-1).mean(axis=1)
-    return p, a, np.cumsum(v), np.cumsum(contacts)
+    distance[:, i, i] = np.inf
+    nearby = (distance < CONTACT).any(axis=-1).mean(axis=1)
+    count = np.arange(1, STEPS + 1)
+    return p, a, speed.cumsum() / count, nearby.cumsum() / count
 
 
-def render(source, destination, n=40):
-    from PIL import Image, ImageDraw, ImageFont
+def font(size, bold=False):
+    from PIL import ImageFont
 
-    def font(px, bold=False):
-        return ImageFont.truetype("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", px)
+    try:
+        face = "IBMPlexSans_700Bold.ttf" if bold else "IBMPlexSans_400Regular.ttf"
+        return ImageFont.truetype(face, size)
+    except OSError:
+        return ImageFont.truetype("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", size)
+
+
+def layout(n, train_n):
+    from PIL import Image, ImageDraw
+
+    page = Image.new("RGB", (W, H), "white")
+    g = ImageDraw.Draw(page)
+    g.text((72, 81), f"Motion of {n} robots", INK, font=font(51, True), anchor="ls")
+    g.text((960, 78), f"40 cm arena      PWM 20      {STEP:g} s steps",
+           GREY, font=font(28), anchor="ms")
+    g.text((1550, 78), f"{PLAYBACK}× playback", GREY, font=font(28), anchor="rs")
+    g.line((72, 122, W - 72, 122), RULE, width=4)
+
+    fit = f"Fitted on groups of {train_n}" if train_n == 3 else f"Fitted on {train_n} robots"
+    titles = (("Experiment", "Measured positions and headings"),
+              ("Pair model", fit), ("Control", "Refitted without pair terms"))
+    for x, (title, subtitle) in zip(CENTRES, titles):
+        g.text((x, 185), title, INK, font=font(37, True), anchor="ms")
+        g.text((x, 225), subtitle, GREY, font=font(26), anchor="ms")
+        g.text((x - 246, 855), "Mean speed", GREY, font=font(29), anchor="ls")
+        g.text((x - 246, 905), "With a neighbour", GREY, font=font(29), anchor="ls")
+
+    g.line((72, 948, W - 72, 948), RULE, width=2)
+    note = font(25)
+    g.text((72, 1018), "Initial rotation", GREY, font=note, anchor="ls")
+    for x, colour, text in [(292, BLUE, "Counterclockwise"), (586, ORANGE, "Clockwise")]:
+        g.ellipse((x - 11, 998, x + 11, 1020), colour)
+        g.text((x + 23, 1018), text, INK, font=note, anchor="ls")
+    g.text((W - 72, 998), "Averages include all robots and all completed steps.",
+           GREY, font=note, anchor="rs")
+    g.text((W - 72, 1035), f"Two robots count as neighbours if their centres are less than {CONTACT:.3f} cm apart.",
+           GREY, font=note, anchor="rs")
+    return page
+
+
+def arena(pos, angle, colours):
+    """Supersample the 40 cm arena and project coordinates with the y-axis pointing up."""
+    from PIL import Image, ImageDraw
+
+    picture = Image.new("RGB", (1120, 1120), "white")
+    g = ImageDraw.Draw(picture)
+    scale = 27  # 1080 pixels for 40 cm
+    radius = scale * DIAMETER / 2
+    g.ellipse((20, 20, 1100, 1100), outline="#69747b", width=4)
+    centres = 560 + pos * [scale, -scale]
+    tips = centres + .76 * radius * np.column_stack((np.cos(angle), -np.sin(angle)))
+    for (x, y), (u, v), colour in zip(centres, tips, colours):
+        g.ellipse((x - radius, y - radius, x + radius, y + radius), colour, "white", 3)
+        g.line((x, y, u, v), "white", width=6)
+        g.ellipse((x - 6, y - 6, x + 6, y + 6), "white")
+    return picture.resize((560, 560), Image.Resampling.LANCZOS)
+
+
+def frames(source, n, fit=None):
+    from PIL import ImageDraw
 
     with np.load(source, allow_pickle=False) as data:
-        colours = [TEAL if s > 0 else ORANGE if s < 0 else GREY for s in data[f"n{n}_spin"]]
-        panels = [panel(data, n, k) for k, _, _ in PLOTS]
-    background = Image.new("RGB", (W, H), "#f6f9fb")
-    draw = ImageDraw.Draw(background)
-    draw.text((50, 30), f"Swarm dynamics at N = {n}", INK, font=font(40, True))
-    draw.text((52, 90), "0.20 s steps    /    40 cm arena    /    PWM 20    /    2× playback",
-              GREY, font=font(21))
-    draw.text((1545, 85), "SIMULATION TIME", GREY, font=font(17), anchor="ra")
-    draw.line((50, 137, W-50, 137), LIGHT, width=5)
-    xs = [282, 800, 1318]
-    for x, (_, name, desc) in zip(xs, PLOTS):
-        draw.text((x, 165), name, INK, font=font(27, True), anchor="ma")
-        draw.text((x, 206), desc, GREY, font=font(19), anchor="ma")
-        draw.text((x-180, 708), "Mean speed", GREY, font=font(19), anchor="la")
-        draw.text((x-180, 749), "Contact fraction", GREY, font=font(19), anchor="la")
-    draw.line((50, 806, W-50, 806), LIGHT, width=2)
-    draw.text((50, 840), "Initial spin", GREY, font=font(19))
-    for x, colour, text in [(177, TEAL, "Counterclockwise"), (410, ORANGE, "Clockwise")]:
-        draw.ellipse((x, 842, x+18, 860), fill=colour)
-        draw.text((x+28, 839), text, INK, font=font(19))
-    draw.text((1545, 840), "Statistics average all robots and completed steps since launch.",
-              GREY, font=font(19), anchor="ra")
-    number, clock = font(22, True), font(36, True)
+        # Older run_closed archives only contain the original N=16 regressions.
+        primary = int(data["train_n"].item()) if "train_n" in data else 16
+        prefixes = {primary: ""}
+        if "reference_n" in data:
+            prefixes[int(data["reference_n"].item())] = "reference_"
+        train_n = primary if fit is None else fit
+        if train_n not in prefixes:
+            raise ValueError(f"Training sizes available in this archive: {sorted(prefixes)}")
+        prefix = prefixes[train_n]
+        colours = [BLUE if s > 0 else ORANGE if s < 0 else GREY for s in data[f"n{n}_spin"]]
+        panels = [panel(data, n, key) for key in ("observed", prefix + "local", prefix + "base")]
+    background = layout(n, train_n)
+    number, clock = font(32, True), font(38, True)
+    for tick in range(STEPS * PER_STEP + 1):
+        k, offset = divmod(tick, PER_STEP)
+        f, j = offset / PER_STEP, min(k + 1, STEPS)
+        page = background.copy()
+        g = ImageDraw.Draw(page)
+        g.text((W - 72, 80), f"{(k + f) * STEP:.1f} / {SECONDS} s", INK, font=clock, anchor="rs")
+        g.line((72, 122, 72 + (W - 144) * (k + f) / STEPS, 122), INK, width=4)
+        for x, (p, a, speed, nearby) in zip(CENTRES, panels):
+            # Only the display interpolates between samples. Angles are unwrapped in the archive.
+            pos = (1 - f) * p[k] + f * p[j]
+            angle = (1 - f) * a[k] + f * a[j]
+            page.paste(arena(pos, angle, colours), (x - 280, 247))
+            g.text((x + 246, 855), f"{speed[k - 1]:.2f} cm/s" if k else "–",
+                   INK, font=number, anchor="rs")
+            g.text((x + 246, 905), f"{nearby[k - 1]:.1%}" if k else "–",
+                   INK, font=number, anchor="rs")
+        yield page
+
+
+def render(source, destination, n=40, fit=None):
+    movie = frames(source, n, fit)
+    first = next(movie)  # Verify the archive and requested model before opening the output.
     destination.parent.mkdir(exist_ok=True, parents=True)
     command = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-               "-s", f"{W}x{H}", "-r", "20", "-i", "-", "-an", "-c:v", "libx264",
+               "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-an", "-c:v", "libx264",
                "-threads", "4", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p",
                "-movflags", "+faststart", str(destination)]
     with subprocess.Popen(command, stdin=subprocess.PIPE) as video:
-        for tick in range(TICKS*2 + 1):
-            k, f = tick // 2, (tick % 2) / 2
-            frame = background.copy()
-            pen = ImageDraw.Draw(frame)
-            pen.text((1545, 32), f"{(k+f)*STEP:04.1f} s", INK, font=clock, anchor="ra")
-            pen.line((50, 137, 50+(W-100)*(k+f)/TICKS, 137), TEAL, width=5)
-            for x, (p, a, v, contacts) in zip(xs, panels):
-                # Interpolation only smooths the animation. All scores use the actual 5 Hz data.
-                j = min(k+1, TICKS)
-                pos, angle = (1-f)*p[k]+f*p[j], (1-f)*a[k]+f*a[j]
-                arena = Image.new("RGB", (900, 900), "#f6f9fb")
-                g = ImageDraw.Draw(arena)
-                g.ellipse((14, 14, 886, 886), "white", "#879aa4", 4)
-                for radius in (109, 218, 327):
-                    g.ellipse((450-radius, 450-radius, 450+radius, 450+radius), outline=LIGHT, width=2)
-                r = 436 * DIAMETER / 40
-                for (u, w), theta, colour in zip(pos, angle, colours):
-                    cx, cy = 450 + u*21.8, 450 - w*21.8
-                    g.ellipse((cx-r, cy-r, cx+r, cy+r), colour, "white", 3)
-                    g.line((cx, cy, cx+.79*r*np.cos(theta), cy-.79*r*np.sin(theta)), "white", 6)
-                    g.ellipse((cx-6, cy-6, cx+6, cy+6), "white")
-                frame.paste(arena.resize((450, 450), Image.Resampling.LANCZOS), (x-225, 238))
-                pen.text((x+180, 705), f"{v[k-1]/k:.2f} cm/s" if k else "–", INK, font=number, anchor="ra")
-                pen.text((x+180, 746), f"{contacts[k-1]/k:.1%}" if k else "–", INK, font=number, anchor="ra")
-            pixels = frame.tobytes()
-            for _ in range(32 if k == TICKS else 1):
-                video.stdin.write(pixels)
+        for page in chain((first,), movie):
+            pixels = page.tobytes()
+            video.stdin.write(pixels)
+        for _ in range(2 * FPS - 1):
+            video.stdin.write(pixels)
         video.stdin.close()
         if video.wait():
             raise RuntimeError("FFmpeg could not finalise the video")
@@ -97,8 +150,10 @@ def render(source, destination, n=40):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=Path("runs/closed/traces.npz"))
-    parser.add_argument("--out", type=Path, default=Path("runs/closed/RTJ_N40.mp4"))
+    parser.add_argument("--input", type=Path, default=Path("runs/transfer/traces.npz"))
+    parser.add_argument("--out", type=Path)
     parser.add_argument("--robots", type=int, default=40)
+    parser.add_argument("--fit", type=int, help="Training size (default: primary fit in the archive)")
     args = parser.parse_args()
-    render(args.input, args.out, args.robots)
+    destination = args.out or args.input.with_name(f"RTJ_N{args.robots}.mp4")
+    render(args.input, destination, args.robots, args.fit)

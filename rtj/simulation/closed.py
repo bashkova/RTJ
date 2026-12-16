@@ -1,4 +1,4 @@
-"""Autonomous 0.20 s dynamics from the two shared N=16 regressions."""
+"""Autonomous 0.20 s dynamics with shared velocity and spin regressions."""
 from dataclasses import dataclass
 from functools import lru_cache
 import json
@@ -109,7 +109,7 @@ def _upper(n):
     return np.triu_indices(n, k=1)
 
 
-def constrain(proposal, radius, max_iter=500):
+def constrain(proposal, radius, max_iter=5000):
     """Project endpoints into the arena and split overlap corrections between equal disks."""
     p = np.array(proposal, dtype=float, copy=True)
     if not np.isfinite(p).all() or radius <= D / 2:
