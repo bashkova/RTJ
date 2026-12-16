@@ -39,9 +39,7 @@ def pack(data, n):
     ids = data[prefix + "ids"].tolist() if prefix + "ids" in data else None
     if spin.shape != (n,) or not np.isfinite(spin).all():
         raise ValueError(f"Expected {n} initial spin rates")
-    models = ["observed", "local", "base"]
-    if "reference_n" in data:
-        models.extend(["reference_local", "reference_base"])
+    models = ["observed", "local", "base", "reference_local", "reference_base"]
     traces = {}
     frames = len(data[prefix + "observed_pos"])
     for model in models:
@@ -67,16 +65,16 @@ def build(source, destination):
                         if (m := re.fullmatch(r"n(\d+)_observed_pos", key))})
         if not sizes:
             raise ValueError("No recorded positions in the input archive")
-        fits = {int(data["train_n"]) if "train_n" in data else 16: ""}
-        if "reference_n" in data:
-            fits[int(data["reference_n"])] = "reference_"
+        if (int(data.get("train_n", 0)), int(data.get("reference_n", 0))) != (2, 3):
+            raise ValueError("Rebuild the pair and trio runs with python -m rtj.simulation.transfer")
+        fits = {2: "", 3: "reference_"}
         payload = dict(step=STEP, diameter=DIAMETER, contact=CONTACT, fits=fits,
                        runs=[pack(data, n) for n in sizes], scores={})
     table = source.with_name("velocity.csv")
-    if table.exists() and len(fits) > 1:
+    if table.exists():
         with table.open(encoding="utf-8", newline="") as file:
             for row in csv.DictReader(file):
-                if row["regime"] == "all":
+                if row["regime"] == "all" and int(row["train_n"]) in fits:
                     key = f"{row['train_n']}_{row['test_n']}"
                     payload["scores"][key] = [float(row[k]) for k in ("local", "base", "zero", "previous")]
     template = TEMPLATE.read_text(encoding="utf-8")

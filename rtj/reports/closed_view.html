@@ -88,15 +88,15 @@ tr.active{background:#f0f3f5;font-weight:600}
 <header>
  <div><h1>Motion of <span id="number"></span> robots</h1><p>40 cm arena &nbsp;·&nbsp; PWM 20 &nbsp;·&nbsp; 0.2 s steps</p></div>
  <div class="tools">
-  <label>Fit on <select id="fit"></select></label>
+  <label>Compare <select id="fit"><option value="both">2 vs 3 robots</option><option value="2">2 robots vs control</option><option value="3">3 robots vs control</option></select></label>
   <label>Test on <select id="size"></select></label>
   <label id="windowLabel">Show <select id="window"></select></label>
  </div>
 </header>
 <div class="panels">
  <section><h2>Experiment</h2><p>Measured positions and headings</p><canvas class="arena" aria-label="Measured trajectories"></canvas></section>
- <section><h2>Pair model</h2><p id="subtitle"></p><canvas class="arena" aria-label="Simulated with pair terms"></canvas></section>
- <section><h2>Control</h2><p>Refitted without pair terms</p><canvas class="arena" aria-label="Simulated without pair terms"></canvas></section>
+ <section><h2 id="leftTitle"></h2><p>Pairwise rule</p><canvas class="arena" aria-label="First simulated trajectory"></canvas></section>
+ <section><h2 id="rightTitle"></h2><p id="rightSub"></p><canvas class="arena" aria-label="Second simulated trajectory"></canvas></section>
 </div>
 <div class="row">
  <div class="legend"><span>Initial rotation</span><span class="key" style="--c:var(--blue)">Counterclockwise</span><span class="key" style="--c:var(--orange)">Clockwise</span></div>
@@ -118,11 +118,11 @@ tr.active{background:#f0f3f5;font-weight:600}
   <option value="nearby">Robots with a neighbour (%)</option>
   <option value="spin">Mean absolute angular speed (rad/s)</option>
  </select>
- <div class="legend"><span class="key" style="--c:#21262b">Experiment</span><span class="key" style="--c:#07806e">Pair model</span><span class="key" style="--c:#8b5799">Control</span></div>
+ <div class="legend"><span class="key" style="--c:#21262b">Experiment</span><span class="key" id="leftKey" style="--c:#07806e">Fit on 2 robots</span><span class="key" id="rightKey" style="--c:#8b5799">Fit on 3 robots</span></div>
 </div>
 <canvas id="chart" aria-label="Values at each 0.2 s step"></canvas>
 <div class="info description">
- <div><h2>Simulation</h2><p>The pair model adds up the effects of individual neighbours. Both simulations use two seconds of tracking to initialise the robots. After that, they run on their own and correct disk overlaps at each step.</p></div>
+ <div><h2>Simulation</h2><p>Each fit uses three recordings of pairs or trios. The model sums the contributions of nearby robots. The control omits these terms. After two seconds of tracking, each simulation runs independently and resolves disk overlaps at each step.</p></div>
  <div><h2>Measurements</h2><p>The numbers below each arena average all steps since the start. The plot shows each step. A white line shows the heading. Neighbour links join centres less than 5.357 cm apart.</p></div>
 </div>
 <div class="info" id="errors">
@@ -148,7 +148,6 @@ for(const panel of panels) {
   panel.append(box);
  }
 }
-for(const size of Object.keys(data.fits)) $("fit").add(new Option(size+" robots",size));
 for(const r of data.runs) $("size").add(new Option(r.n+" robots",r.n));
 $("size").value = String(data.runs[data.runs.length-1].n);
 
@@ -289,9 +288,16 @@ function play(){
  playing=true;previous=performance.now();$("play").textContent="Pause";request=requestAnimationFrame(tick);
 }
 function setFit(){
- const fit=$("fit").value, prefix=data.fits[fit];
- traces=["observed",prefix+"local",prefix+"base"].map(key=>unpack(run.traces[key]));
- $("subtitle").textContent=fit==="3"?"Fitted on groups of 3":"Fitted on "+fit+" robots";
+ const fit=$("fit").value;
+ const both=fit==="both", left=both?"2":fit;
+ const first=data.fits[left]+"local";
+ const second=both?data.fits["3"]+"local":data.fits[left]+"base";
+ traces=["observed",first,second].map(key=>unpack(run.traces[key]));
+ $("leftKey").textContent=$("leftTitle").textContent="Fit on "+left+" robots";
+ $("rightKey").textContent=$("rightTitle").textContent=both?"Fit on 3 robots":"Control";
+ $("rightSub").textContent=both?"Pairwise rule":"Refitted without pair terms";
+ arenas[1].setAttribute("aria-label",$("leftTitle").textContent);
+ arenas[2].setAttribute("aria-label",$("rightTitle").textContent);
  $("rows").textContent="";
  for(const n of Object.keys(data.fits)){
   const scores=data.scores[n+"_"+run.n];if(!scores)continue;

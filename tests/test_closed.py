@@ -9,7 +9,7 @@ from scipy.spatial.distance import pdist
 from rtj.local import drift_transfer, shared_spin
 from rtj.local.spin import Recording
 from rtj.simulation.closed import (D, H, TOL, coefficients, constrain, draw_blocks,
-                                   initialise, propose, simulate, training_residuals)
+                                   initialise, propose, simulate)
 from rtj.simulation.run_closed import forecast_errors
 
 
@@ -51,7 +51,8 @@ class ClosedTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             initialise(rec, 80)
         with self.assertRaises(ValueError):
-            training_residuals(rec, coefficients())
+            coefficients(16)
+        self.assertNotEqual(coefficients(2), coefficients(3))
 
     def test_disk_projection_handles_simultaneous_wall_and_pair(self):
         points = np.array([[19., 0.], [15., 0.], [10.5, 0.], [10.5, 4.]])

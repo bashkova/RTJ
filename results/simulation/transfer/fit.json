@@ -1,42 +1,115 @@
 {
   "revision": "1e4e6a7744ed1882c4f0c1fe3ea3f7fbfb5951da",
   "train": [
+    "exp1_N2",
+    "exp2_N2",
+    "exp3_N2",
     "exp1_N3",
     "exp2_N3",
     "exp3_N3"
   ],
-  "reference": "exp1_N16",
+  "training_sizes": [
+    2,
+    3
+  ],
   "step_s": 0.2,
   "history_s": 2.0,
   "diameter_cm": 4.87,
   "proximity_cm": 5.357,
   "support": [
     {
+      "recording": "exp1_N2",
+      "train_n": 2,
+      "frames": 2731,
+      "origins": 5462,
+      "nearby_frames": 60,
+      "proximity_episodes": 6,
+      "one_neighbour": 120,
+      "two_neighbours": 0,
+      "two_neighbour_episodes": 0
+    },
+    {
+      "recording": "exp2_N2",
+      "train_n": 2,
+      "frames": 2731,
+      "origins": 5462,
+      "nearby_frames": 6,
+      "proximity_episodes": 1,
+      "one_neighbour": 12,
+      "two_neighbours": 0,
+      "two_neighbour_episodes": 0
+    },
+    {
+      "recording": "exp3_N2",
+      "train_n": 2,
+      "frames": 2731,
+      "origins": 5462,
+      "nearby_frames": 95,
+      "proximity_episodes": 8,
+      "one_neighbour": 190,
+      "two_neighbours": 0,
+      "two_neighbour_episodes": 0
+    },
+    {
       "recording": "exp1_N3",
+      "train_n": 3,
       "frames": 2731,
       "origins": 8193,
+      "nearby_frames": 176,
+      "proximity_episodes": 24,
       "one_neighbour": 352,
       "two_neighbours": 11,
       "two_neighbour_episodes": 2
     },
     {
       "recording": "exp2_N3",
+      "train_n": 3,
       "frames": 2731,
       "origins": 8193,
+      "nearby_frames": 46,
+      "proximity_episodes": 6,
       "one_neighbour": 92,
       "two_neighbours": 0,
       "two_neighbour_episodes": 0
     },
     {
       "recording": "exp3_N3",
+      "train_n": 3,
       "frames": 2731,
       "origins": 8193,
+      "nearby_frames": 128,
+      "proximity_episodes": 19,
       "one_neighbour": 256,
       "two_neighbours": 1,
       "two_neighbour_episodes": 1
     }
   ],
   "laws": {
+    "2": {
+      "local": {
+        "velocity": 0.6438890226530556,
+        "heading": 0.395936489851988,
+        "turn": 1.7688130230708197,
+        "wall": -0.18057696603370194,
+        "wall_closing": 0.1572846771879028,
+        "outward": 0.15609998329989824,
+        "closing": 0.40590033826699784
+      },
+      "base": {
+        "velocity": 0.6405548882802229,
+        "heading": 0.3943540182077957,
+        "turn": 1.7732329944538772,
+        "wall": -0.1793218831332845,
+        "wall_closing": 0.15189042742724038
+      },
+      "spin": {
+        "omega": -0.7750428618298201,
+        "mean_spin": 0.7666325254724861,
+        "wall_omega": -0.22495713817017987,
+        "wall_mean": 0.23336747452751386,
+        "wall_sin": 0.10251124671297956
+      }
+    },
     "3": {
       "local": {
         "velocity": 0.6253582262095587,
@@ -61,31 +134,22 @@
         "wall_mean": -0.0426679037765825,
         "wall_sin": 0.08268718272152972
       }
+    }
+  },
+  "unrestricted_spin": {
+    "2": {
+      "omega": -0.77504286717385,
+      "mean_spin": 0.7666325311072738,
+      "wall_omega": -0.4437957443076889,
+      "wall_mean": 0.5837461388406778,
+      "wall_sin": 0.36204873010855815
     },
-    "16": {
-      "local": {
-        "velocity": 0.6292467649294585,
-        "heading": 0.31605937587719213,
-        "turn": 1.2388390654907457,
-        "wall": 0.41351007743103474,
-        "wall_closing": 0.34725784453459063,
-        "outward": 0.47190738188330383,
-        "closing": 0.3485428568318027
-      },
-      "base": {
-        "velocity": 0.5836483539408641,
-        "heading": 0.2986073557268374,
-        "turn": 1.2365745203541731,
-        "wall": 0.27793770347442104,
-        "wall_closing": 0.3160906623401605
-      },
-      "spin": {
-        "omega": -0.8817995939836883,
-        "mean_spin": 0.8763630055846061,
-        "wall_omega": -0.02055201926471749,
-        "wall_mean": 0.021770880237103787,
-        "wall_sin": -0.0334608421876131
-      }
+    "3": {
+      "omega": -0.876851385851973,
+      "mean_spin": 0.8695860397844672,
+      "wall_omega": 0.02621127371751672,
+      "wall_mean": -0.0426679037765825,
+      "wall_sin": 0.08268718272152972
     }
   }
 }

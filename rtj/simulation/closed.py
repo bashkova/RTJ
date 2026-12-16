@@ -7,9 +7,8 @@ import numpy as np
 from scipy.spatial.distance import pdist
 
 from rtj.local import drift_transfer as drift
-from rtj.local import shared_spin as spin
 from rtj.local.spin import trailing_slopes
-from rtj.paths import LOCAL_RESULTS
+from rtj.paths import SIM_RESULTS
 
 H = drift.HORIZON
 D = drift.DIAMETER
@@ -34,20 +33,15 @@ class Trajectory:
     correction: np.ndarray  # displacement added by the disk constraints at each step
 
 
-def coefficients():
-    def read(name):
-        return json.loads((LOCAL_RESULTS / name / "models.json").read_text(encoding="utf-8"))
-
-    move, turn = read("drift_transfer"), read("shared_spin")
-    if (move["source"] != turn["train"] or move["source"] != "exp1_N16"
-            or move["source_commit"] != turn["source_commit"]
-            or move["horizon_s"] != H or turn["step_s"] != H or turn["history_s"] != HISTORY * H
-            or move["diameter_cm"] != D or move["alpha"] != drift.ALPHA
-            or move["wall_band"] != drift.WALL_BAND or move["gap_frames"] != 0
-            or set(turn["coefficients"]["selected"]) != set(spin.BASE)):
-        raise ValueError("Check geometry, time scale or terms of the saved local rules")
-    return dict(local=move["coefficients"]["local"], base=move["coefficients"]["base"],
-                spin=turn["coefficients"]["selected"])
+def coefficients(train_n=2):
+    """Read the pair or trio fit for a new independent simulation."""
+    if train_n not in (2, 3):
+        raise ValueError("Select the pair or trio fit")
+    settings = json.loads((SIM_RESULTS / "transfer" / "fit.json").read_text(encoding="utf-8"))
+    if (settings["step_s"] != H or settings["history_s"] != H * HISTORY
+            or settings["diameter_cm"] != D or settings["proximity_cm"] != D * drift.ALPHA):
+        raise ValueError("Check geometry and time scale of the saved rules")
+    return settings["laws"][str(train_n)]
 
 
 def initialise(rec, start):
@@ -60,26 +54,6 @@ def initialise(rec, start):
     omega = np.array([trailing_slopes(a[-h:], dt, h)[0] for a in angles.T])
     velocity = (rec.positions[start] - rec.positions[start-h]) / H
     return Initial(rec.positions[start] - rec.center, velocity, angles[::h].copy(), omega, rec.radius)
-
-
-def training_residuals(rec, laws):
-    """Time-by-robot residuals in body and arena coordinates, from the fit stage only."""
-    if rec.name != "exp1_N16" or len(rec.robot_ids) != 16:
-        raise ValueError("Use the original N=16 training stage for the noise model")
-    inputs, velocity, _ = drift.rows(rec)
-    angular, delta, _ = spin.observations(rec)
-    # Both targets end at the same instant. Spin needs an extra 1.8 s of history.
-    h = round(H / (rec.time[1] - rec.time[0]))
-    offset = (HISTORY - 1) * h
-    dv = velocity - sum(c * inputs[k] for k, c in laws["local"].items())
-    dw = delta - sum(c * angular[k] for k, c in laws["spin"].items())
-    heading = inputs["heading"][offset:]
-    lateral = heading[..., ::-1] * [-1, 1]
-    body = np.stack(((dv[offset:] * heading).sum(axis=-1),
-                     (dv[offset:] * lateral).sum(axis=-1), dw), axis=-1)
-    arena = np.concatenate((dv[offset:], dw[:, :, None]), axis=-1)
-    return {name: pool - pool.mean(axis=(0, 1)) for name, pool in
-            (("body", body), ("arena", arena))}
 
 
 def draw_blocks(pool, steps, n, seed, length=HISTORY, rotate=False):

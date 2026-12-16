@@ -1,16 +1,18 @@
 # RTJ · Robot swarm dynamics
 
-Can a rule fitted on three robots predict the motion of a larger group? We pooled three recordings of three robots each and fitted equations for velocity and spin. We then held the coefficients fixed for groups of 4 to 40 robots. The velocity model sums the contributions of nearby robots. Only 12 training frames showed a robot close to both others at once, so the data give little information about a distinct three-body effect.
+Can a rule fitted on pairs or trios predict the motion of a larger group? We fitted the same equations separately to three recordings of pairs and three of trios. We kept each set of coefficients fixed when testing groups of 4 to 40 robots. The velocity model sums the contributions of nearby robots.
 
 [Recordings and units](data/README.md) · [Results](results/README.md) · [Script migration](docs/MIGRATION.md) · [Method notes in Russian](docs/NOTES.ru.md)
 
 ## Transfer to 40 robots
 
-**One step.** With measured history at each step, the model predicts mean velocity for the next 0.20 s. Adding pair terms reduced vector RMSE from 3.394 to 3.066 cm/s. Predicting zero displacement gave 2.994 cm/s. The reference model fitted on 16 robots reached 2.880 cm/s.
+**One step.** Using measured history to predict mean velocity over the next 0.20 s, the fits on pairs and trios gave vector RMSEs of 3.074 and 3.066 cm/s. Both improved on their controls without neighbour terms. Predicting zero displacement gave the smallest error at 2.994 cm/s.
 
-**Autonomous motion.** After two seconds of tracking, the simulation updates all positions and headings on its own. Over the first 50 seconds, the model fitted on three robots gave a mean speed of 1.66 cm/s against 2.62 cm/s in the recording. It also underestimated ten-second mean squared displacement, 2.05 versus 4.95 cm².
+**Autonomous motion.** After two seconds of tracking, each model updates positions and headings on its own. Over the first 50 seconds, mean speed reached 1.58 cm/s for the fit on pairs and 1.66 cm/s for the fit on trios. The recording gave 2.62 cm/s. We constrained the spin coefficients after an initial simulation showed excessive rotation near the wall.
 
 [Method and controls](docs/CLOSED_SWARM.md) · [Coefficients](results/simulation/transfer/fit.json) · [Velocity errors](results/simulation/transfer/velocity.csv) · [Simulation statistics](results/simulation/transfer/simulation.csv)
+
+![Measured and simulated motion across test sizes, with fits on pairs and trios](results/simulation/transfer/summary.svg)
 
 ## Compare trajectories
 
@@ -23,7 +25,7 @@ python -m rtj.simulation.transfer
 python -m rtj.reports.closed_view
 ```
 
-Open `runs/transfer/RTJ_swarm.html` offline. Choose a training group and test size to compare the recording, the pair model and the control refitted without pair terms. The [video instructions](docs/CLOSED_SWARM.md#reproduce) use the same trajectories.
+Open `runs/transfer/RTJ_swarm.html` offline. Choose a test size to compare the recording with both fits. The selector also lets you compare either fit with its control without neighbour terms. The [video instructions](docs/CLOSED_SWARM.md#reproduce) use the same trajectories.
 
 ## Related experiments
 
@@ -50,7 +52,7 @@ Use `--robot all` for one fit per common ID. For your own measurements, see the 
 
 ## Other transfer experiments
 
-The following commands fit the 16-robot velocity model, the shared spin model and the individual spin baselines.
+The following commands reproduce the earlier velocity and spin studies.
 
 ```bash
 python -m rtj.io.sweeps

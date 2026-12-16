@@ -1,4 +1,4 @@
-"""Render 50 s of measured and simulated motion with Pillow and FFmpeg."""
+"""Compare measured motion with pairwise rules fitted on two and three robots."""
 import argparse
 from itertools import chain
 from pathlib import Path
@@ -21,7 +21,8 @@ def panel(data, n, key):
     """Cumulative means start at the first completed step."""
     p = data[f"n{n}_{key}_pos"][:STEPS + 1]
     a = data[f"n{n}_{key}_angle"][:STEPS + 1]
-    if p.shape != (STEPS + 1, n, 2) or a.shape != p.shape[:2]:
+    if (p.shape != (STEPS + 1, n, 2) or a.shape != p.shape[:2]
+            or not np.isfinite(p).all() or not np.isfinite(a).all()):
         raise ValueError(f"Expected {SECONDS} s of positions and headings for {key}")
     speed = np.linalg.norm(np.diff(p, axis=0), axis=-1).mean(axis=1) / STEP
     distance = np.linalg.norm(p[1:, :, None] - p[1:, None, :], axis=-1)
@@ -42,7 +43,7 @@ def font(size, bold=False):
         return ImageFont.truetype("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", size)
 
 
-def layout(n, train_n):
+def layout(n):
     from PIL import Image, ImageDraw
 
     page = Image.new("RGB", (W, H), "white")
@@ -53,9 +54,9 @@ def layout(n, train_n):
     g.text((1550, 78), f"{PLAYBACK}× playback", GREY, font=font(28), anchor="rs")
     g.line((72, 122, W - 72, 122), RULE, width=4)
 
-    fit = f"Fitted on groups of {train_n}" if train_n == 3 else f"Fitted on {train_n} robots"
+    fit = "Pairwise rule fitted to three recordings"
     titles = (("Experiment", "Measured positions and headings"),
-              ("Pair model", fit), ("Control", "Refitted without pair terms"))
+              ("Fit on 2 robots", fit), ("Fit on 3 robots", fit))
     for x, (title, subtitle) in zip(CENTRES, titles):
         g.text((x, 185), title, INK, font=font(37, True), anchor="ms")
         g.text((x, 225), subtitle, GREY, font=font(26), anchor="ms")
@@ -93,22 +94,23 @@ def arena(pos, angle, colours):
     return picture.resize((560, 560), Image.Resampling.LANCZOS)
 
 
-def frames(source, n, fit=None):
+def frames(source, n):
     from PIL import ImageDraw
 
     with np.load(source, allow_pickle=False) as data:
-        # Older run_closed archives only contain the original N=16 regressions.
-        primary = int(data["train_n"].item()) if "train_n" in data else 16
-        prefixes = {primary: ""}
-        if "reference_n" in data:
-            prefixes[int(data["reference_n"].item())] = "reference_"
-        train_n = primary if fit is None else fit
-        if train_n not in prefixes:
-            raise ValueError(f"Training sizes available in this archive: {sorted(prefixes)}")
-        prefix = prefixes[train_n]
-        colours = [BLUE if s > 0 else ORANGE if s < 0 else GREY for s in data[f"n{n}_spin"]]
-        panels = [panel(data, n, key) for key in ("observed", prefix + "local", prefix + "base")]
-    background = layout(n, train_n)
+        if ("train_n" not in data or "reference_n" not in data
+                or (data["train_n"].item(), data["reference_n"].item()) != (2, 3)):
+            raise ValueError("Expected the two-robot fit followed by the three-robot fit")
+        spin = data[f"n{n}_spin"]
+        if spin.shape != (n,) or not np.isfinite(spin).all():
+            raise ValueError(f"Expected {n} initial spin rates")
+        colours = [BLUE if s > 0 else ORANGE if s < 0 else GREY for s in spin]
+        panels = [panel(data, n, key) for key in ("observed", "local", "reference_local")]
+        observed_pos, observed_angle, _, _ = panels[0]
+        for p, a, _, _ in panels[1:]:
+            if not np.allclose(p[0], observed_pos[0]) or not np.allclose(a[0], observed_angle[0]):
+                raise ValueError("Both simulations must use the recorded initial state")
+    background = layout(n)
     number, clock = font(32, True), font(38, True)
     for tick in range(STEPS * PER_STEP + 1):
         k, offset = divmod(tick, PER_STEP)
@@ -129,8 +131,8 @@ def frames(source, n, fit=None):
         yield page
 
 
-def render(source, destination, n=40, fit=None):
-    movie = frames(source, n, fit)
+def render(source, destination, n=40):
+    movie = frames(source, n)
     first = next(movie)  # Verify the archive and requested model before opening the output.
     destination.parent.mkdir(exist_ok=True, parents=True)
     command = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -153,7 +155,6 @@ if __name__ == "__main__":
     parser.add_argument("--input", type=Path, default=Path("runs/transfer/traces.npz"))
     parser.add_argument("--out", type=Path)
     parser.add_argument("--robots", type=int, default=40)
-    parser.add_argument("--fit", type=int, help="Training size (default: primary fit in the archive)")
     args = parser.parse_args()
     destination = args.out or args.input.with_name(f"RTJ_N{args.robots}.mp4")
-    render(args.input, destination, args.robots, args.fit)
+    render(args.input, destination, args.robots)
