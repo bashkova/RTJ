@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Движение 40 роботов у стенки арены</title>
+<style>
+:root{color-scheme:light;--ink:#1d2831;--grey:#52616d;--line:#cbd4db;--blue:#245494;--orange:#bf542c;--band:#f6ead1;--rule:#e1e6e9}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:white;font:15px/1.45 "IBM Plex Sans","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1120px,94%);margin:clamp(16px,3vh,30px) auto 44px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.03em;line-height:1.15}
+h2{font-size:19px;letter-spacing:-.015em;line-height:1.35}
+p{font-size:14px;color:var(--grey);margin-top:5px}
+header,.filters,.display,.legend,.options,label,.playback,.heading,.key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.display,.heading{justify-content:space-between}
+header{padding-bottom:14px;border-bottom:2px solid var(--ink)}
+label,.key{gap:6px}
+.filters,.legend,.options,.playback,.heading label{font-size:14px}
+.legend{color:var(--grey);gap:14px}
+.key::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--color)}
+.key.band::before{border-radius:1px;border:1px solid #d6bd89;width:13px}
+select,button,input{cursor:pointer;font:inherit;color:inherit;accent-color:var(--ink)}
+select,button{background:white;border:1px solid #aeb8bf;padding:6px 9px;border-radius:4px;line-height:1.35}
+select:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+select:hover,button:hover{border-color:var(--ink)}
+input[type=checkbox]{width:15px;height:15px;margin:0}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,26px);margin:16px 0 8px}
+article{text-align:center}
+article p{margin:2px 0 6px}
+.arena{display:block;width:min(100%,42vh);min-width:min(100%,225px);aspect-ratio:1;margin:auto;touch-action:manipulation;cursor:crosshair}
+.display{margin:10px 0 12px}
+#clear{padding:0 2px;color:var(--grey);border:0;text-decoration:underline}
+.playback{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 0}
+#play{min-width:76px;color:white;background:var(--ink);font-weight:600;border-color:var(--ink)}
+#time{flex:1;min-width:45px;margin:0}
+#clock{min-width:100px;text-align:right;font-size:15px}
+section{margin:17px 0 26px}
+.heading{margin-bottom:9px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+.table-box{margin-top:10px}
+th,td{text-align:right;border-bottom:1px solid var(--rule);padding:6px 10px}
+th{text-align:right;font-weight:600}
+tbody th{font-weight:400}
+tbody th:first-child,thead tr:first-child th:first-child{text-align:left}
+thead th{background:#f0f3f5}
+#stats{table-layout:fixed}
+#stats th:first-child{width:38%}
+#errors tr:nth-child(2) th{font-weight:500;font-size:13px;color:var(--grey)}
+#errors thead th[colspan],#errors thead tr:first-child th:last-child{text-align:center;border-left:1px solid var(--line)}
+#errors tbody td:nth-child(2),#errors tbody td:nth-child(5),#errors tbody td:nth-child(8),#errors thead tr:nth-child(2) th:nth-child(3n+1){border-left:1px solid var(--line)}
+#errors td:nth-child(3),#errors td:nth-child(6){background:#f0f8f6}
+#errors tr.group th{font-weight:600}
+#errors tr:not(.group) th{padding-left:25px;color:var(--grey)}
+#errors tbody tr.group:not(:first-child) *{border-top:1.5px solid var(--line)}
+#errors td{min-width:72px}
+.table-box{overflow-x:auto}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.notes b{font-weight:600;color:var(--ink)}
+.details{border-top:1px solid var(--line);padding-top:12px}
+.details p{max-width:95ch;margin:5px 0 8px}
+summary{cursor:pointer;font-weight:600}
+@media(max-width:980px){
+ .filters{gap:10px}.display,.legend,.options{gap:9px}
+ .panels{gap:10px}article p,.legend,.options{font-size:13px}
+ .notes{gap:16px}th,td{font-size:13px;padding:5px 7px}
+}
+@media(max-width:700px){
+ .filters,.legend,.options,.playback,.heading label,p{font-size:13px}
+ .filters{gap:7px 12px}.filters label:first-child{width:100%}
+ header{gap:10px;padding-bottom:10px}
+ select,button{padding:6px 7px}
+ h2{font-size:17px}
+ .panels{gap:5px;margin:12px 0}
+ article h2{font-size:15px}article p{font-size:12px;min-height:34px}
+ .legend,.options{column-gap:12px}.playback{gap:8px}#clock{margin-left:auto;font-size:13px;min-width:80px}
+ #time{min-width:100%;order:10}#play{min-width:65px}
+ .heading{gap:8px}.notes{grid-template-columns:1fr;gap:0}
+ section{margin:14px 0 20px}
+ th,td{font-size:12px;padding:5px 4px}#errors td{min-width:58px}
+ #stats th:first-child{width:36%}#errors tr:nth-child(2) th{font-size:12px}
+ #errors tbody th{position:sticky;left:0;background:#fff;min-width:98px}
+ #errors thead tr:first-child th:first-child{position:sticky;left:0;background:#f0f3f5}
+ #errors tr:not(.group) th{padding-left:9px}
+}
+@media(max-width:540px){
+ .panels{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ article:first-child{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+ article:first-child canvas{grid-column:1;grid-row:1/3}
+ article:first-child h2{align-self:end}
+ article p{min-height:0;margin:3px 0}
+ .legend,.options{font-size:12px;gap:7px 12px}
+ .key::before{width:9px;height:9px}
+ .arena{max-width:205px}
+}
+@media(max-width:370px){article p{min-height:32px}.filters{font-size:12px}.playback{gap:4px}.playback button,.playback select{padding:6px 4px}}
+@supports not (aspect-ratio:1){
+ .filters>*,.legend>*,.options>*,.playback>*{margin:3px 5px}
+ .options label input{margin-right:5px}
+ .key::before,label input{margin-right:5px}label select{margin-left:5px}
+ .playback #time{margin:4px 5px}.arena{width:93%}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><h1>Движение 40 роботов</h1><p>Круглая арена · PWM 20 · шаг 0,2 с</p></div>
+ <div class="filters">
+  <label>Сравнение <select id="mode">
+   <option value="both">Пары и тройки</option>
+   <option value="2">Пары до и после поправки</option>
+   <option value="3">Тройки до и после поправки</option>
+  </select></label>
+  <label>Диаметр <select id="diameter"><option value="40">40 см</option><option value="41">41 см</option></select></label>
+  <label>Фрагмент <select id="window" aria-label="Интервал от начала записи"></select></label>
+ </div>
+</header>
+<div class="panels">
+ <article><h2>Эксперимент</h2><p>Измеренные траектории</p><canvas class="arena" aria-label="Эксперимент"></canvas></article>
+ <article><h2></h2><p></p><canvas class="arena"></canvas></article>
+ <article><h2></h2><p></p><canvas class="arena"></canvas></article>
+</div>
+<div class="display">
+ <div class="legend">
+  <span>Вращение в начале</span>
+  <span class="key" style="--color:var(--blue)">Против часовой</span>
+  <span class="key" style="--color:var(--orange)">По часовой</span>
+  <span class="key band" style="--color:var(--band)">Зона у стенки</span>
+ </div>
+ <div class="options">
+  <button id="clear" hidden>Снять выделение</button>
+  <label><input id="trails" type="checkbox">След за 3 с</label>
+  <label><input id="graph" type="checkbox">Граф близости</label>
+ </div>
+</div>
+<div class="playback">
+ <button id="play">Пуск</button><button id="reset">В начало</button>
+ <input id="time" type="range" min="0" step="1" value="0" aria-label="Время от начала фрагмента">
+ <span id="clock"></span>
+ <select id="speed" aria-label="Скорость воспроизведения"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select>
+</div>
+<section>
+ <div class="heading">
+  <h2>Характеристики роя</h2>
+  <label>Период <select id="scope"><option value="single">Выбранные 50 с</option><option value="mean" selected>Среднее по пяти фрагментам</option></select></label>
+ </div>
+ <table id="stats" aria-label="Характеристики роя">
+  <thead><tr><th>Показатель</th><th>Экспери&shy;мент</th><th></th><th></th></tr></thead>
+  <tbody></tbody>
+ </table>
+ <div class="notes">
+  <p><b>Связность.</b> Ребро соединяет роботов, если между их центрами меньше 5,357 см. Размер крупнейшей компоненты указан в процентах от всего роя. Одиночные роботы тоже образуют компоненты.</p>
+  <p><b>Пересечения.</b> Считаем, как часто роботы меняются местами в проекции, и усредняем по восьми направлениям. Такая смена порядка сама по себе не означает столкновения. Путь роя складывается из путей всех 40 роботов.</p>
+ </div>
+</section>
+<section>
+ <div class="heading">
+  <h2>Ошибка прогноза скорости за 0,2 с</h2>
+  <label>Скорость <select id="component"><option value="rmse">Вектор</option><option value="radial_rmse">Радиальная составляющая</option><option value="tangent_rmse">Касательная составляющая</option></select></label>
+ </div>
+ <p>Среднеквадратичная ошибка (RMSE) в см/с по всей тестовой части записи. Каждый прогноз начинается с измеренного состояния. Ошибка рассчитана до устранения перекрытий дисков и ограничения их положения границей арены.</p>
+ <div class="table-box" tabindex="0">
+  <table id="errors" aria-label="Ошибка краткосрочного прогноза">
+   <thead>
+    <tr><th rowspan="2">Положение робота</th><th colspan="3">Обучение на парах</th><th colspan="3">Обучение на тройках</th><th rowspan="2">Нулевая<br>скорость</th></tr>
+    <tr><th>Исходная</th><th>С поправкой</th><th>Контроль</th><th>Исходная</th><th>С поправкой</th><th>Контроль</th></tr>
+   </thead>
+   <tbody></tbody>
+  </table>
+ </div>
+ <div class="notes">
+  <p><b>Поправка.</b> Вместо двух слагаемых для стенки новая модель уменьшает скорость движения к ней. Касательная составляющая сохраняется. Коэффициент оценивается по записям пар или троек.</p>
+  <p><b>Контроль.</b> Убираем парные слагаемые и заново оцениваем коэффициенты по тем же данным. Поправку у стенки сохраняем. Нулевой прогноз оставляет робота на месте.</p>
+ </div>
+</section>
+<details class="details">
+ <summary>Как читать симуляцию</summary>
+ <p>В обеих моделях вклады соседей суммируются попарно. Уравнение одно и то же, коэффициенты оценены отдельно по парам и тройкам. В малых группах не встретилось ни одного случая, когда робот у стенки имел соседа. Для этого сочетания условий применена та же поправка к суммарной скорости.</p>
+ <p>Форму поправки выбрали после анализа ошибок на этих двух записях. Для подгонки коэффициентов использовали только малые группы. Доля роботов в крупнейшей компоненте зависит от порога соседства.</p>
+ <p>Каждый запуск начинается с двух секунд наблюдений. Дальше модель сама рассчитывает движение. В каждой арене использованы пять последовательных фрагментов одной записи. Их границы указаны в секундах от начала записи.</p>
+ <p>Белая черта показывает ориентацию робота. Нажмите на робота, чтобы проследить за ним на всех трёх панелях. Для покадрового просмотра используйте стрелки влево и вправо. Граф строится по координатам на каждом шаге 0,2 с.</p>
+ <p>Диаметр робота равен 4,87 см. Зона у стенки выделена бежевым. Центр робота попадает в неё, когда зазор между корпусом и стенкой меньше четверти диаметра робота. При каждом шаге симулятор ограничивает выход за стенку и устраняет перекрытия дисков.</p>
+ <p>Знак пересечения положителен, когда вектор между центрами поворачивается против часовой стрелки. Алгебраическая сумма учитывает знаки всех пересечений. Средний квадрат смещения рассчитан для пар положений одного робота с интервалом 10 с.</p>
+</details>
+</main>
+<script>
+"use strict";
+const data = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const panels = Array.from(document.querySelectorAll("article"));
+const canvases = panels.map(p => p.querySelector("canvas"));
+const end = data.frames - 1, n = data.robots;
+const bytesPerFrame = Math.ceil(n*(n-1)/16);
+const number = (v, digits=2) => v.toFixed(digits).replace(".", ",").replace("-", "−");
+let arena, run, models, traces, selected=-1, frame=5/data.step;
+let playing=false, previous, request;
+
+function unpack(t){
+ if(t.points)return t;
+ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const xy=new DataView(bytes(t.pos).buffer), angle=new DataView(bytes(t.angle).buffer);
+ t.points=new Float32Array(data.frames*n*3);
+ for(let i=0;i<data.frames*n;i++){
+  t.points[i*3]=xy.getInt16(4*i,true)/1000;
+  t.points[i*3+1]=xy.getInt16(4*i+2,true)/1000;
+  t.points[i*3+2]=angle.getFloat32(4*i,true);
+ }
+ t.links=bytes(t.graph);
+ return t;
+}
+
+function sample(t,i,k){
+ const a=3*(Math.floor(k)*n+i), b=k===end ? a : a+3*n;
+ const p=t.points, f=k-Math.floor(k);
+ return [0,1,2].map(j=>p[a+j]+f*(p[b+j]-p[a+j]));
+}
+
+function paint(trace,side){
+ const node=canvases[side], width=node.clientWidth;
+ const pixels=Math.round(width*Math.min(3,window.devicePixelRatio || 1));
+ if(node.width!==pixels||node.height!==pixels){node.width=pixels;node.height=pixels;}
+ const g=node.getContext("2d");
+ g.setTransform(1,0,0,1,0,0);
+ g.clearRect(0,0,pixels,pixels);
+ const scale=pixels/width, diameter=Number($("diameter").value);
+ g.setTransform(scale,0,0,scale,width/2,width/2);
+ g.lineCap="round";
+ const cm=width/(diameter+1.5), r=data.disk*cm/2;
+ function disk(x,y,radius,fill,outline,weight){
+  g.beginPath();g.arc(x,y,radius,0,2*Math.PI);
+  if(fill){g.fillStyle=fill;g.fill();}
+  if(outline){g.strokeStyle=outline;g.lineWidth=weight;g.stroke();}
+ }
+ disk(0,0,diameter*cm/2,"#f6ead1","#68737a",1.3);
+ disk(0,0,(diameter/2-data.disk/2-data.wall)*cm,"white","#cfb886",.9);
+ const graph=$("graph").checked;
+ const k=graph ? Math.round(frame) : frame;
+ const points=run.direction.map((sign,i)=>{
+  const [x,y,a]=sample(trace,i,k);
+  return [x*cm,-y*cm,a,sign>0 ? "#245494" : sign<0 ? "#bf542c" : "#6c7881"];
+ });
+ const alpha=i=>selected===-1||selected===i ? 1 : .22;
+ for(const [i,[x,y,a,colour]] of points.entries()){
+  if(!$("trails").checked&&selected!==i)continue;
+  g.globalAlpha=alpha(i);
+  g.beginPath();
+  for(let j=Math.max(0,Math.floor(k)-Math.round(3/data.step));j<=Math.floor(k);j++){
+   const ix=3*(j*n+i);
+   g.lineTo(trace.points[ix]*cm,-trace.points[ix+1]*cm);
+  }
+  g.lineTo(x,y);g.strokeStyle=colour;g.lineWidth=Math.max(1.3,cm*.24);g.stroke();
+ }
+ for(const [i,[x,y,a,colour]] of points.entries()){
+  g.globalAlpha=alpha(i);
+  disk(x,y,r,colour,"white",Math.max(.7,cm*.14));
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+.76*r*Math.cos(a),y-.76*r*Math.sin(a));
+  g.strokeStyle="white";g.lineWidth=Math.max(.95,cm*.28);g.stroke();
+  disk(x,y,r*.11,"white");
+ }
+ g.globalAlpha=1;
+ if(graph){
+  g.beginPath();
+  let bit=0;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++,bit++){
+   if(selected>=0 && selected!==i && selected!==j)continue;
+   if(trace.links[k*bytesPerFrame+(bit>>3)]&(1<<(bit&7))){
+    g.moveTo(points[i][0],points[i][1]);g.lineTo(points[j][0],points[j][1]);
+   }
+  }
+  g.lineWidth=3.4;g.strokeStyle="#fffc";g.stroke();
+  g.lineWidth=1.6;g.strokeStyle="#131e26";g.stroke();
+ }
+ if(selected>=0)disk(points[selected][0],points[selected][1],r+1,null,"#15191c",2.3);
+}
+
+function render(){
+ traces.forEach(paint);
+ const k=Math.round(frame);
+ $("time").value=k;
+ $("clock").textContent=number(k*data.step,1)+" / 50 с";
+ $("time").setAttribute("aria-valuetext",$("clock").textContent);
+ $("clear").hidden=selected<0;
+}
+function pause(){
+ playing=false;cancelAnimationFrame(request);$("play").textContent="Пуск";
+}
+function jump(k){
+ pause();frame=Math.max(0,Math.min(end,Math.round(k)));render();
+}
+function tick(now){
+ if(!playing)return;
+ frame=Math.min(end,frame+Math.max(0,now-previous)*Number($("speed").value)/(1000*data.step));
+ previous=now;render();
+ if(frame>=end)pause();else request=requestAnimationFrame(tick);
+}
+function play(){
+ if(playing){jump(frame);return;}
+ if(frame>=end)jump(0);
+ playing=true;previous=performance.now();$("play").textContent="Пауза";request=requestAnimationFrame(tick);
+}
+
+function addRow(body,name,values,group=false){
+ const row=body.insertRow();
+ if(group)row.className="group";
+ const label=document.createElement("th");
+ label.scope="row";label.textContent=name;row.append(label);
+ for(const value of values)row.insertCell().textContent=value;
+}
+function updateStats(){
+ const table=$("stats");
+ const match=$("mode").value==="both";
+ const labels=match ? ["2 → 40","3 → 40"] : ["Исходная","С поправкой"];
+ labels.forEach((v,i)=>table.tHead.rows[0].cells[i+2].textContent=v);
+ const body=table.tBodies[0];body.textContent="";
+ const values=$("scope").value==="mean" ? arena.mean : run.table;
+ for(const [key,label] of [
+  ["speed_cm_s","Средняя скорость, см/с"],
+  ["largest_fraction","Крупнейшая компонента"],
+  ["crossings_s","Пересечения в секунду"],
+  ["per_cm","Пересечений на 1 см пути роя"],
+  ["components","Число компонент связности"],
+  ["writhe_s","Сумма знаков пересечений в секунду"],
+  ["msd_10s_cm2","Средний квадрат смещения за 10 с, см²"]]){
+  addRow(body,label,models.map(m=>{
+   const row=values[m];
+   if(key==="per_cm")return row.speed_cm_s>0?number(row.crossings_s/(n*row.speed_cm_s),3):"–";
+   if(key==="largest_fraction")return number(100*row[key],1)+" %";
+   return number(row[key]);
+  }));
+ }
+}
+function updateScores(){
+ const body=$("errors").tBodies[0];body.textContent="";
+ const columns=["old2","wall2","control2","old3","wall3","control3","zero"];
+ for(const [regime,label,group] of [
+  ["all","Все положения",true],["away","Вдали от стенки",true],
+  ["free","Без соседей"],["pair_only","С соседями"],
+  ["wall","У стенки",true],["wall_alone","Без соседей"],["wall_pair","С соседями"]]){
+  addRow(body,label,columns.map(key=>number(arena.scores[regime][key][$("component").value],3)),group);
+ }
+}
+function updateMode(){
+ const fit=$("mode").value, both=fit==="both";
+ models=both?["observed","wall2","wall3"]:["observed","old"+fit,"wall"+fit];
+ traces=models.map(k=>unpack(run.traces[k]));
+ for(const i of [1,2]){
+  const k=models[i].slice(-1);
+  const title=both ? k+" → 40" : i===1 ? "Исходная модель" : "С поправкой";
+  const subtitle=both ? (k==="2" ? "На парах" : "На тройках")+" · с поправкой" :
+                        (k==="2" ? "Обучение на парах" : "Обучение на тройках");
+  panels[i].querySelector("h2").textContent=title;
+  panels[i].querySelector("p").textContent=subtitle;
+  canvases[i].setAttribute("aria-label",title+" · "+subtitle);
+ }
+ updateStats();render();
+}
+function updateRun(){
+ pause();frame=Math.round(frame);selected=-1;
+ arena=data.arenas[$("diameter").value];
+ run=arena.runs[Number($("window").value)];
+ updateMode();updateScores();
+}
+
+$("time").max=end;
+for(let w=0;w<5;w++){
+ const start=52+50*w;
+ $("window").add(new Option(start+"–"+(start+50)+" с",w));
+}
+$("mode").onchange=updateMode;
+$("diameter").onchange=$("window").onchange=updateRun;
+$("scope").onchange=updateStats;$("component").onchange=updateScores;
+$("play").onclick=play;$("reset").onclick=()=>jump(0);
+$("time").oninput=e=>jump(Number(e.target.value));
+$("trails").onchange=$("graph").onchange=render;
+$("clear").onclick=()=>{selected=-1;render();};
+canvases.forEach((node,side)=>node.onclick=e=>{
+ const cm=node.clientWidth/(Number($("diameter").value)+1.5);
+ const x=(e.offsetX-node.clientWidth/2)/cm, y=(node.clientWidth/2-e.offsetY)/cm;
+ let best=data.disk/2, robot=-1;
+ const k=$("graph").checked?Math.round(frame):frame;
+ for(let i=0;i<n;i++){
+  const [u,v]=sample(traces[side],i,k);
+  const d=Math.hypot(u-x,v-y);
+  if(d<best){best=d;robot=i;}
+ }
+ selected=robot===selected?-1:robot;render();
+});
+document.addEventListener("keydown",event=>{
+ if(event.target.matches("input,select,summary")||event.altKey||event.ctrlKey||event.metaKey)return;
+ if(event.code==="Space"&&!event.target.matches("button")){event.preventDefault();play();}
+ if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
+  event.preventDefault();jump(frame+(event.key==="ArrowLeft"?-1:1));
+ }
+});
+window.addEventListener("resize",render);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)jump(frame);});
+updateRun();
+</script>
+</body>
+</html>

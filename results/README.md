@@ -6,6 +6,7 @@ Where a table reports gain, positive values mean lower RMSE than the stated cont
 
 | Experiment | Files | Unit of comparison |
 | --- | --- | --- |
+| [Directional wall response](../docs/WALL.ru.md) | [Coefficients and counts](simulation/wall/fit.json) · [Prediction errors](simulation/wall/scores.csv) · [Connectivity and crossings](simulation/wall/collective.csv) | One arena, model and regime for forecasts or one 50 s window for motion statistics |
 | [Transfer to larger groups](../docs/CLOSED_SWARM.md) | [Figure](simulation/transfer/summary.svg) · [Coefficients and counts](simulation/transfer/fit.json) · [Velocity RMSE](simulation/transfer/velocity.csv) · [Simulation](simulation/transfer/simulation.csv) | One training size, test stage and velocity regime or simulated trajectory |
 | [Translational velocity](../docs/DRIFT_TRANSFER.md) | [Main test](local/drift_transfer/scores.csv) · [One-frame gap](local/drift_transfer/scores_gap.csv) · [Models](local/drift_transfer/models.json) | One stage and one motion regime, cm/s |
 | [Spin by robot](../docs/SPIN_TRANSFER.md) | [Summary](local/spin_transfer/summary.csv) · [Errors](local/spin_transfer/scores.csv) · [Laws](local/spin_transfer/laws.json) | One matched ID per train/test pair, rad/s |

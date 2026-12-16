@@ -9,6 +9,7 @@ from scipy.spatial.distance import pdist
 from rtj.local import drift_transfer as drift
 from rtj.local.spin import trailing_slopes
 from rtj.paths import SIM_RESULTS
+from rtj.simulation.wall import attenuate
 
 H = drift.HORIZON
 D = drift.DIAMETER
@@ -129,6 +130,9 @@ def propose(pos, velocity, theta, previous, omega, mean, radius, move, turn):
         pair = move["outward"] * unit + move["closing"] * drift.closing(velocity[a] - velocity[b], unit)
         np.add.at(v, a, pair)
         np.add.at(v, b, -pair)
+
+    if "outward_gain" in move:
+        v = attenuate(v, inward, move["outward_gain"])
 
     # The spin fit uses the outward radial direction, opposite to the wall velocity term.
     wall_sin = wall * np.sin(np.arctan2(pos[:, 1], pos[:, 0]) - theta)

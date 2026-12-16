@@ -1,0 +1,178 @@
+{
+  "revision": "1e4e6a7744ed1882c4f0c1fe3ea3f7fbfb5951da",
+  "train_sizes": [
+    2,
+    3
+  ],
+  "step_s": 0.2,
+  "history_s": 2.0,
+  "duration_s": 50.0,
+  "windows": 5,
+  "diameter_cm": 4.87,
+  "wall_width_cm": 1.2175,
+  "proximity_cm": 5.357,
+  "support": [
+    {
+      "recording": "exp1_N2",
+      "train_n": 2,
+      "observations": 5462,
+      "wall": 121,
+      "episodes": 2,
+      "wall_pair": 0
+    },
+    {
+      "recording": "exp2_N2",
+      "train_n": 2,
+      "observations": 5462,
+      "wall": 0,
+      "episodes": 0,
+      "wall_pair": 0
+    },
+    {
+      "recording": "exp3_N2",
+      "train_n": 2,
+      "observations": 5462,
+      "wall": 0,
+      "episodes": 0,
+      "wall_pair": 0
+    },
+    {
+      "recording": "exp1_N3",
+      "train_n": 3,
+      "observations": 8193,
+      "wall": 177,
+      "episodes": 7,
+      "wall_pair": 0
+    },
+    {
+      "recording": "exp2_N3",
+      "train_n": 3,
+      "observations": 8193,
+      "wall": 0,
+      "episodes": 0,
+      "wall_pair": 0
+    },
+    {
+      "recording": "exp3_N3",
+      "train_n": 3,
+      "observations": 8193,
+      "wall": 53,
+      "episodes": 3,
+      "wall_pair": 0
+    }
+  ],
+  "models": {
+    "wall2": {
+      "local": {
+        "velocity": 0.6438890226530556,
+        "heading": 0.395936489851988,
+        "turn": 1.7688130230708197,
+        "wall": 0.0,
+        "wall_closing": 0.0,
+        "outward": 0.15609998329989824,
+        "closing": 0.40590033826699784,
+        "outward_gain": 0.6196336788413314
+      },
+      "spin": {
+        "omega": -0.7750428618298201,
+        "mean_spin": 0.7666325254724861,
+        "wall_omega": -0.22495713817017987,
+        "wall_mean": 0.23336747452751386,
+        "wall_sin": 0.10251124671297956
+      },
+      "n_outward": 29
+    },
+    "control2": {
+      "local": {
+        "velocity": 0.6405548882802229,
+        "heading": 0.3943540182077957,
+        "turn": 1.7732329944538772,
+        "wall": 0.0,
+        "wall_closing": 0.0,
+        "outward_gain": 0.624675693621152
+      },
+      "spin": {
+        "omega": -0.7750428618298201,
+        "mean_spin": 0.7666325254724861,
+        "wall_omega": -0.22495713817017987,
+        "wall_mean": 0.23336747452751386,
+        "wall_sin": 0.10251124671297956
+      },
+      "n_outward": 29
+    },
+    "old2": {
+      "local": {
+        "velocity": 0.6438890226530556,
+        "heading": 0.395936489851988,
+        "turn": 1.7688130230708197,
+        "wall": -0.18057696603370194,
+        "wall_closing": 0.1572846771879028,
+        "outward": 0.15609998329989824,
+        "closing": 0.40590033826699784
+      },
+      "spin": {
+        "omega": -0.7750428618298201,
+        "mean_spin": 0.7666325254724861,
+        "wall_omega": -0.22495713817017987,
+        "wall_mean": 0.23336747452751386,
+        "wall_sin": 0.10251124671297956
+      }
+    },
+    "wall3": {
+      "local": {
+        "velocity": 0.6253582262095587,
+        "heading": 0.6857124827331404,
+        "turn": 1.990335715666332,
+        "wall": 0.0,
+        "wall_closing": 0.0,
+        "outward": 0.2814010838070489,
+        "closing": 0.3975334946687156,
+        "outward_gain": 0.230828579946068
+      },
+      "spin": {
+        "omega": -0.876851385851973,
+        "mean_spin": 0.8695860397844672,
+        "wall_omega": 0.02621127371751672,
+        "wall_mean": -0.0426679037765825,
+        "wall_sin": 0.08268718272152972
+      },
+      "n_outward": 118
+    },
+    "control3": {
+      "local": {
+        "velocity": 0.6173281069668065,
+        "heading": 0.6932157964541616,
+        "turn": 2.0057971562155825,
+        "wall": 0.0,
+        "wall_closing": 0.0,
+        "outward_gain": 0.23518971088886614
+      },
+      "spin": {
+        "omega": -0.876851385851973,
+        "mean_spin": 0.8695860397844672,
+        "wall_omega": 0.02621127371751672,
+        "wall_mean": -0.0426679037765825,
+        "wall_sin": 0.08268718272152972
+      },
+      "n_outward": 118
+    },
+    "old3": {
+      "local": {
+        "velocity": 0.6253582262095587,
+        "heading": 0.6857124827331404,
+        "turn": 1.990335715666332,
+        "wall": 0.6207523020905376,
+        "wall_closing": 0.38678063895878106,
+        "outward": 0.2814010838070489,
+        "closing": 0.3975334946687156
+      },
+      "spin": {
+        "omega": -0.876851385851973,
+        "mean_spin": 0.8695860397844672,
+        "wall_omega": 0.02621127371751672,
+        "wall_mean": -0.0426679037765825,
+        "wall_sin": 0.08268718272152972
+      }
+    }
+  }
+}

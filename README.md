@@ -4,7 +4,26 @@ Can a rule fitted on pairs or trios predict the motion of a larger group? We fit
 
 [Recordings and units](data/README.md) · [Results](results/README.md) · [Script migration](docs/MIGRATION.md) · [Method notes in Russian](docs/NOTES.ru.md)
 
-## Transfer to 40 robots
+## Wall response and swarm connectivity
+
+We tested a change to the velocity normal to the wall on two recordings of 40 robots. Each fit uses only pair or trio data. The rule reduces motion towards the wall and keeps the tangential component unchanged. We chose the form of this correction after examining errors on both recordings.
+
+Over 0.20 s the revised trio fit reduced near-wall velocity RMSE from 3.020 to 2.867 cm/s in the 40 cm arena and from 3.017 to 2.891 cm/s in the 41 cm arena. Predicting zero displacement gave 2.749 and 2.985 cm/s, respectively. Neither small group included a robot near the wall with a neighbour.
+
+Across five 50 s simulations in the 40 cm arena, the revised trio fit put 44.8% of robots in the largest connected component on average, compared with 45.1% in the recording. The agreement depends on the distance threshold. The simulated swarm moved more slowly and had fewer projected crossings per second.
+
+[Method and limitations in Russian](docs/WALL.ru.md) · [Fits](results/simulation/wall/fit.json) · [Velocity errors](results/simulation/wall/scores.csv) · [Connectivity and braid statistics](results/simulation/wall/collective.csv)
+
+After installing dependencies and downloading the sweep archives as described below, run
+
+```bash
+python -m rtj.simulation.wall_transfer
+python -m rtj.reports.wall_view
+```
+
+Open `runs/wall/RTJ_wall.html` offline to compare both versions, display the proximity graph or follow a robot. With Pillow and FFmpeg installed, `python -m rtj.reports.wall_video` renders the first run in the 40 cm arena.
+
+## Original transfer to 40 robots
 
 **One step.** Using measured history to predict mean velocity over the next 0.20 s, the fits on pairs and trios gave vector RMSEs of 3.074 and 3.066 cm/s. Both improved on their controls without neighbour terms. Predicting zero displacement gave the smallest error at 2.994 cm/s.
 
