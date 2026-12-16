@@ -19,7 +19,13 @@ The spin experiments gave a different result. At 30 robots, each robot had two t
 | Can a pair predict a group of four? | [The six matched robots](docs/SMALL_SWARM.md) | [Equations](results/local/small/scores.csv) |
 | What changes with the arena diameter? | [Spin at 40 robots](docs/LOCAL_SPIN.md) | [PWM 10](results/local/local_spin_N40_PWM10_D40_to_D41.csv) · [PWM 20](results/local/local_spin_N40_PWM20_D40_to_D41.csv) |
 
-These are short-horizon predictions from measured trajectories. Testing a free-running swarm requires simulating trajectories and comparing their collective behaviour with the experimental recordings.
+## Can the robots move on their own?
+
+The [autonomous simulation](docs/CLOSED_SWARM.md) starts from two seconds of tracking and updates every robot together. At 40 robots, the deterministic model predicts a mean speed of 1.25 cm/s over the next 50 seconds. The recording gives 2.62 cm/s. Sampling two-second blocks of training residuals in arena coordinates raises the simulated speed to 2.26 cm/s, but the robots still travel too far over ten seconds.
+
+![Speed, proximity and displacement in nine swarm sizes](results/simulation/closed/summary.svg)
+
+[Compare the models](docs/CLOSED_SWARM.md#reproduce) · [Collective statistics](results/simulation/closed/statistics.csv) · [Position errors](results/simulation/closed/positions.csv)
 
 ## Run one experiment
 

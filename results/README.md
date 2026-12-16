@@ -4,6 +4,7 @@ The [local](local/) directory contains the tables used in the main report. In ea
 
 | Experiment | Files | Unit of comparison |
 | --- | --- | --- |
+| [Autonomous swarm](../docs/CLOSED_SWARM.md) | [Figure](simulation/closed/summary.svg) · [Statistics](simulation/closed/statistics.csv) · [Positions](simulation/closed/positions.csv) · [Settings](simulation/closed/settings.json) | One size, model, time window and seed |
 | [Translational velocity](../docs/DRIFT_TRANSFER.md) | [Main test](local/drift_transfer/scores.csv) · [One-frame gap](local/drift_transfer/scores_gap.csv) · [Models](local/drift_transfer/models.json) | One stage and one motion regime, cm/s |
 | [Spin by robot](../docs/SPIN_TRANSFER.md) | [Summary](local/spin_transfer/summary.csv) · [Errors](local/spin_transfer/scores.csv) · [Laws](local/spin_transfer/laws.json) | One matched ID per train/test pair, rad/s |
 | [Shared angular response](../docs/SPIN_TRANSFER.md#one-equation-for-all-robots) | [Scores](local/shared_spin/scores.csv) · [Candidates](local/shared_spin/models.json) | One stage and one motion regime, rad/s |

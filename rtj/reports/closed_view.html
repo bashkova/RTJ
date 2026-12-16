@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTJ · Recorded and simulated motion</title>
+<style>
+:root{color-scheme:light;--text:#142f42;--soft:#516571;--rule:#d3dfe4;--accent:#265cb8;--ccw:#097a76;--cw:#bf5529}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f7;color:var(--text);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1060px,96%);margin:clamp(12px,3vh,28px) auto}
+header,.menu,.controls,.labels,.legend,.chart-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.chart-head{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,2.7vw,30px);letter-spacing:-.04em;font-weight:650}
+h2{font-size:17px;font-weight:620;letter-spacing:-.02em}
+.small{font-size:12px;color:var(--soft)}
+label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:550}
+button,select{font:inherit;background:white;color:var(--text);padding:8px 10px;cursor:pointer;border:1px solid #bacbd4;border-radius:6px;min-height:38px}
+button:hover,select:hover{border-color:var(--accent)}
+input{accent-color:var(--accent);cursor:pointer}input[type=checkbox]{width:15px;height:15px;margin:0}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #75baf6;outline-offset:3px}
+.menu{gap:10px}
+.menu label{flex-direction:column;align-items:start;gap:4px;font-size:12px;color:var(--soft)}
+.menu select{font-size:14px;min-width:76px}
+#desc{margin:9px 0 15px;font-size:14px;color:var(--soft)}
+article{background:white;border:1px solid var(--rule);border-radius:11px;overflow:hidden}
+.controls{padding:12px 20px;background:#fcfdfe;border-bottom:1px solid var(--rule);gap:10px}
+.controls input[type=range]{margin:0 6px;flex:1;min-width:80px}
+.controls button{font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#play{background:var(--accent);color:white;border-color:transparent;min-width:94px}
+#play:hover{background:#1b4896}#play::before{content:"";border:6px solid transparent;border-left:10px solid white;margin-right:-5px}
+#play.running::before{border-width:0 4px;border-color:white;width:3px;height:12px;margin:0}
+#clock{font-size:14px;white-space:nowrap}#now{font-weight:680}
+#rate{font-size:13px}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+section{text-align:center;padding:11px 16px}
+section+section{border-left:1px solid var(--rule)}
+canvas{display:block;width:100%;touch-action:manipulation}
+.arena{aspect-ratio:1;width:min(100%,49vh,456px);min-width:min(100%,260px);margin:2px auto;cursor:crosshair}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:0 auto 2px;max-width:455px}
+.stats div+div{border-left:1px solid var(--rule)}
+.stats span{font-size:12px;color:var(--soft);display:block}
+.stats b{font-size:21px;letter-spacing:-.025em;font-weight:600;line-height:1.35}
+.legend{justify-content:center;padding:10px 12px;border-top:1px solid var(--rule);gap:15px;font-size:12px;color:var(--soft)}
+.key{display:inline-flex;align-items:center;gap:6px}
+.key::before{content:"";width:10px;height:10px;border-radius:100%;background:var(--dot)}
+.chart-head .key::before{width:18px;height:3px;border-radius:0}
+.chart{padding:10px 20px 12px;border-top:1px solid var(--rule)}
+#chart{height:104px;cursor:pointer}#field{padding:4px 8px;min-height:30px;font-size:13px}
+footer{padding:12px 2px;color:var(--soft);font-size:13px}footer p+p{margin-top:5px}
+@media(max-width:720px){
+ main{width:98%}header,#desc,footer{margin-left:8px;margin-right:8px}
+ .menu{align-items:flex-end}.menu select{font-size:13px;padding:6px}
+ .controls{padding:8px;gap:7px}.controls input[type=range]{order:10;min-width:96%;height:23px}
+ #clock{margin-left:auto;font-size:13px}#play{min-width:78px}
+ section{padding:10px 2px}h2{font-size:14px}
+ .stats{grid-template-columns:1fr;gap:2px}.stats div+div{border:none}
+ .stats div{display:flex;align-items:center;justify-content:space-between;margin:0 9px}
+ .stats b{font-size:15px}.stats span{font-size:11px}
+ .legend,.chart-head{gap:8px}.chart{padding:10px}.legend>span:first-child{width:100%;text-align:center}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><p class="small">RTJ &nbsp; / &nbsp; Swarm dynamics &nbsp; / &nbsp; PWM 20</p><h1>Recorded and simulated motion</h1></div>
+ <div class="menu">
+  <label>Robots<select id="size"></select></label>
+  <label>Simulation<select id="model"></select></label>
+  <label><input id="trails" type="checkbox" checked>Trails</label>
+ </div>
+</header>
+<p id="desc"></p>
+<article>
+ <div class="controls">
+  <button id="play">Play</button>
+  <button id="start" title="Return to the initial state" aria-label="Return to the initial state">↺</button>
+  <input type="range" id="time" min="0" value="0" step="1" aria-label="Time in the simulation">
+  <div id="clock"><span id="now"></span> / <span id="end"></span></div>
+  <select id="rate" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select>
+ </div>
+ <div class="panels">
+  <section><h2>Recording</h2><canvas class="arena" id="recorded" aria-label="Measured robot positions"></canvas><div class="stats"></div></section>
+  <section><h2>Autonomous simulation</h2><canvas class="arena" id="simulated" aria-label="Simulated robot positions"></canvas><div class="stats"></div></section>
+ </div>
+ <div class="legend">
+  <span>Initial spin in the recording</span>
+  <span class="key" style="--dot:var(--ccw)">Counterclockwise</span>
+  <span class="key" style="--dot:var(--cw)">Clockwise</span>
+  <span id="hint">Select a robot to follow it in both views.</span>
+ </div>
+ <div class="chart">
+  <div class="chart-head">
+   <select id="field" aria-label="Metric shown over time"><option value="speed">Mean speed (cm/s)</option><option value="contact">Robots in contact (%)</option><option value="spin">Mean absolute spin (rad/s)</option></select>
+   <div class="labels small"><span class="key" style="--dot:#183848">Recording</span><span class="key" style="--dot:#426adc">Simulation</span></div>
+  </div>
+  <canvas id="chart" aria-label="Time series. Select a time to inspect both arenas."></canvas>
+ </div>
+</article>
+<footer>
+ <p>Each disc is 4.87 cm across in a 40 cm arena. A robot counts as in contact if another centre is less than 5.357 cm away. The white mark shows heading.</p>
+ <p>Each step spans 0.20 s. Trails show the preceding 3 s. Speed and spin are averages over the last step. Press Space to play or pause and use the arrow keys to step through time.</p>
+</footer>
+</main>
+<script>
+"use strict";
+const data = /*DATA*/null;
+const names = {local:"Local rule",base:"Without neighbour terms",noisy:"Independent residuals",
+ arena_block:"2 s blocks in arena axes",anchored:"Initial spin reference"};
+const descriptions = {
+ local:"The local rule uses the current heading, recent motion, the wall and nearby robots.",
+ base:"This control omits the fitted neighbour terms. The geometric constraints still apply.",
+ noisy:"Each robot draws a new residual in its own coordinate frame at every step (seed 42).",
+ arena_block:"Each robot draws two seconds of residuals at once, with a random rotation in the arena (seed 42).",
+ anchored:"Spin varies around each robot’s initial two-second mean. This run uses the same arena blocks (seed 42)."
+};
+const $ = id => document.getElementById(id);
+const canvas = [$("recorded"),$("simulated")];
+const metrics = [...document.querySelectorAll(".stats")];
+for(const box of metrics) {
+ for(const title of ["Speed · cm/s","In contact","|Spin| · rad/s"]) {
+  const stat = document.createElement("div");
+  stat.innerHTML = "<span>"+title+"</span><b>–</b>";
+  box.append(stat);
+ }
+}
+for(const run of data.runs) $("size").add(new Option(run.n, run.n));
+$("size").value = String(data.runs.find(r=>r.n===40)?.n ?? data.runs.at(-1).n);
+// Open five seconds after release, with enough history for a complete trail.
+let run, frame=Math.round(5/data.step), follow=-1, playing=false, previous=0, carry=0, request=0;
+function decode(trace) {
+ if(trace.xy) return trace;
+ const bytes = Uint8Array.from(atob(trace.encoded), c=>c.charCodeAt(0));
+ const packed = new DataView(bytes.buffer);
+ const xy = trace.xy = new Float32Array(bytes.length/2);
+ for(let i=0;i<xy.length;i++) xy[i]=packed.getInt16(2*i,true)/(i%3===2?10000:1000);
+ return trace;
+}
+const current = () => [run.traces.observed,run.traces[$("model").value]];
+const seconds = i => (i*data.step).toFixed(1)+" s";
+function ready(node) {
+ const ratio=Math.min(3,window.devicePixelRatio || 1);
+ const w=node.clientWidth,h=node.clientHeight;
+ const [a,b]=[Math.round(w*ratio),Math.round(h*ratio)];
+ if(node.width!==a || node.height!==b){node.width=a;node.height=b;}
+ const ctx=node.getContext("2d");
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+ ctx.clearRect(0,0,w,h);
+ return [ctx,w,h];
+}
+function paintArena(trace,side) {
+ const [g,w,h]=ready(canvas[side]);
+ const scale=Math.min(w,h)/42.5;
+ const radius=scale*data.diameter/2;
+ const xy=trace.xy;
+ g.translate(w/2,h/2);
+ function ring(x,y,r,fill,edge,width) {
+  g.beginPath();g.arc(x,y,r,0,Math.PI*2);
+  if(fill){g.fillStyle=fill;g.fill();}
+  if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke();}
+ }
+ ring(0,0,20*scale,"#f8fafb","#718991",1.7);
+ for(const r of [5,10,15])ring(0,0,r*scale,null,"#dce5e8",.7);
+ g.lineCap="round";
+ const colours=run.direction.map(s=>s>0?"#097a76":s<0?"#bf5529":"#75828c");
+ if($("trails").checked) {
+  for(let i=0;i<run.n;i++) {
+   g.beginPath();
+   for(let j=Math.max(0,frame-Math.round(3/data.step));j<=frame;j++) {
+    const k=3*(j*run.n+i);
+    g.lineTo(scale*xy[k],-scale*xy[k+1]);
+   }
+   g.strokeStyle=colours[i];g.lineWidth=Math.max(1,scale*.21);
+   g.globalAlpha=follow===-1 ? .46 : (follow===i ? .95 : .10);
+   g.stroke();
+  }
+ }
+ for(let i=0;i<run.n;i++) {
+  const k=3*(frame*run.n+i),x=xy[k]*scale,y=-xy[k+1]*scale,theta=xy[k+2];
+  g.globalAlpha=(follow===-1 || follow===i)?1:.42;
+  ring(x,y,radius,colours[i],"white",Math.max(.7,scale*.15));
+  if(follow===i) ring(x,y,radius+1.5,null,"#102d44",2.5);
+  g.strokeStyle="white";g.lineWidth=Math.max(1.3,scale*.31);
+  g.beginPath();g.moveTo(x,y);
+  g.lineTo(x+.77*radius*Math.cos(theta),y-.77*radius*Math.sin(theta));g.stroke();
+  ring(x,y,radius*.14,"white");
+ }
+ const values=[trace.speed[frame]?.toFixed(2) ?? "–",
+               Math.round(trace.contact[frame]/run.n*100)+"%", trace.spin[frame]?.toFixed(2) ?? "–"];
+ metrics[side].querySelectorAll("b").forEach((el,i)=>el.textContent=values[i]);
+}
+const pad=32;
+function paintChart() {
+ const [g,w,h]=ready($("chart"));
+ const field=$("field").value;
+ const paths=current().map(t=>t[field]);
+ const unit=field==="contact"?100/run.n:1;
+ const max=field==="contact"?100:Math.max(1,Math.ceil(Math.max(...paths[0],...paths[1])*unit));
+ const left=pad,right=w-pad;
+ const x=i=>left+(right-left)*i/(run.frames-1);
+ const y=value=>h-22-(h-34)*value/max;
+ function line(ax,ay,bx,by,colour) {
+  g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.strokeStyle=colour;g.lineWidth=1;g.stroke();
+ }
+ g.font="11px system-ui";g.fillStyle="#516571";g.textAlign="right";
+ for(const value of [0,max/2,max]){
+  line(left,y(value),right,y(value),"#dfe7ea");g.fillText(value,left-6,y(value)+4);
+ }
+ g.textAlign="center";
+ const ticks=Math.min(run.frames-1,w>550?6:3);
+ for(let i=0;i<=ticks;i++){
+  const j=Math.round((run.frames-1)*i/ticks);
+  g.fillText(seconds(j),x(j),h-4);
+ }
+ line(x(frame),8,x(frame),h-21,"#a26539");
+ paths.forEach((v,idx)=>{
+  const colour=idx?"#426adc":"#183848";
+  g.beginPath();
+  for(let i=0;i<v.length;i++)if(v[i]!=null)g.lineTo(x(i),y(unit*v[i]));
+  g.lineWidth=1.35;g.strokeStyle=colour;g.globalAlpha=.88;g.stroke();
+  g.globalAlpha=1;
+  if(v[frame]!=null){
+   g.beginPath();g.arc(x(frame),y(unit*v[frame]),3.2,0,Math.PI*2);g.fillStyle=colour;g.fill();
+  }
+ });
+}
+function render() {
+ $("time").value=frame;
+ $("now").textContent=seconds(frame);
+ $("time").setAttribute("aria-valuetext",seconds(frame));
+ $("hint").textContent=follow===-1?"Select a robot to follow it in both views.":"Track "+(follow+1)+" selected. Tap again to clear.";
+ current().forEach(paintArena);paintChart();
+}
+function pause() {
+ playing=false;carry=0;cancelAnimationFrame(request);
+ $("play").classList.remove("running");$("play").textContent="Play";
+}
+function jump(i) {
+ pause();frame=Math.max(0,Math.min(run.frames-1,Math.round(i)));render();
+}
+function tick(now) {
+ if(!playing)return;
+ carry+=(now-previous)/1000*Number($("rate").value); previous=now;
+ const steps=Math.floor(carry/data.step);
+ if(steps>0) {
+  carry-=steps*data.step;
+  frame=Math.min(run.frames-1,frame+steps);render();
+  if(frame===run.frames-1)pause();
+ }
+ if(playing)request=requestAnimationFrame(tick);
+}
+function play() {
+ if(playing){pause();return;}
+ if(frame===run.frames-1)jump(0);
+ playing=true;previous=performance.now();
+ $("play").classList.add("running");$("play").textContent="Pause";request=requestAnimationFrame(tick);
+}
+function modelChanged(){
+ current().forEach(decode);
+ $("desc").textContent=descriptions[$("model").value]+" Both views start from the same measured state.";
+ render();
+}
+function sizeChanged(){
+ pause();follow=-1;
+ run=data.runs.find(r=>r.n===Number($("size").value));
+ const old=$("model").value;
+ $("model").replaceChildren();
+ for(const key of Object.keys(names)) if(run.traces[key]) $("model").add(new Option(names[key],key));
+ if(run.traces[old]) $("model").value=old;
+ $("time").max=run.frames-1;
+ $("end").textContent=seconds(run.frames-1);
+ frame=Math.min(frame,run.frames-1);
+ modelChanged();
+}
+$("size").onchange=sizeChanged;$("model").onchange=modelChanged;
+$("trails").onchange=render;$("field").onchange=paintChart;
+$("play").onclick=play;$("start").onclick=()=>jump(0);
+$("time").oninput=event=>jump(Number(event.target.value));
+$("chart").onclick=event=>jump((event.offsetX-pad)/($("chart").clientWidth-2*pad)*(run.frames-1));
+canvas.forEach((node,side)=>node.onclick=event=>{
+ const xy=current()[side].xy;
+ const scale=Math.min(node.clientWidth,node.clientHeight)/42.5;
+ const x=(event.offsetX-node.clientWidth/2)/scale,y=(node.clientHeight/2-event.offsetY)/scale;
+ let best=data.diameter/2,robot=-1;
+ for(let i=0;i<run.n;i++){
+  const k=3*(frame*run.n+i);
+  const d=Math.hypot(x-xy[k],y-xy[k+1]);
+  if(d<best){best=d;robot=i;}
+ }
+ follow=follow===robot?-1:robot;render();
+});
+document.addEventListener("keydown",event=>{
+ if(event.target.matches("input,select")||event.altKey||event.ctrlKey||event.metaKey)return;
+ if(event.code==="Space"&&!event.target.matches("button")){event.preventDefault();play();}
+ if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
+  event.preventDefault();jump(frame+(event.key==="ArrowLeft"?-1:1));
+ }
+});
+window.addEventListener("resize",render);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();});
+sizeChanged();
+</script>
+</body>
+</html>
