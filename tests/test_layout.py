@@ -1,8 +1,6 @@
 """Integration checks for moving the code, recordings and saved results together."""
-import importlib
 import os
 from pathlib import Path
-import pkgutil
 import subprocess
 import sys
 import tempfile
@@ -11,7 +9,6 @@ from unittest.mock import patch
 
 import numpy as np
 
-import rtj
 from rtj import paths
 from rtj.epde import per_robot, spin
 from rtj.fields import binned, simulate
@@ -24,10 +21,16 @@ from rtj.simulation import contact, spin_contact
 
 class LayoutTests(unittest.TestCase):
     def test_analysis_modules_import_without_external_epde(self):
-        with patch.dict(sys.modules, {"epde": None}):
-            for info in pkgutil.walk_packages(rtj.__path__, "rtj."):
-                with self.subTest(module=info.name):
-                    importlib.import_module(info.name)
+        # Restoring the entire sys.modules mapping would discard freshly loaded
+        # extension modules, including NumPy FFT, which cannot be reimported.
+        check = """
+import importlib, pkgutil, sys
+sys.modules["epde"] = None
+import rtj
+for info in pkgutil.walk_packages(rtj.__path__, "rtj."):
+    importlib.import_module(info.name)
+"""
+        subprocess.run([sys.executable, "-c", check], cwd=paths.ROOT, check=True)
 
     def test_single_track_and_baseline(self):
         t, x, y, angle = load_track()

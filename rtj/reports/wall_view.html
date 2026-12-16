@@ -132,7 +132,6 @@ summary{cursor:pointer;font-weight:600}
  <div class="options">
   <button id="clear" hidden>Снять выделение</button>
   <label><input id="trails" type="checkbox">След за 3 с</label>
-  <label><input id="graph" type="checkbox">Граф близости</label>
  </div>
 </div>
 <div class="playback">
@@ -151,8 +150,8 @@ summary{cursor:pointer;font-weight:600}
   <tbody></tbody>
  </table>
  <div class="notes">
-  <p><b>Связность.</b> Ребро соединяет роботов, если между их центрами меньше 5,357 см. Размер крупнейшей компоненты указан в процентах от всего роя. Одиночные роботы тоже образуют компоненты.</p>
-  <p><b>Пересечения.</b> Считаем, как часто роботы меняются местами в проекции, и усредняем по восьми направлениям. Такая смена порядка сама по себе не означает столкновения. Путь роя складывается из путей всех 40 роботов.</p>
+  <p><b>Соседство.</b> Два робота считаются соседями, когда расстояние между их центрами меньше 5,357 см. Доли рассчитаны по всем роботам и моментам наблюдения.</p>
+  <p><b>Движение.</b> На каждом шаге измеряются скорость центра и модуль угловой скорости. Для среднего квадрата смещения сравниваются положения одного робота с интервалом 10 с.</p>
  </div>
 </section>
 <section>
@@ -178,11 +177,10 @@ summary{cursor:pointer;font-weight:600}
 <details class="details">
  <summary>Как читать симуляцию</summary>
  <p>В обеих моделях вклады соседей суммируются попарно. Уравнение одно и то же, коэффициенты оценены отдельно по парам и тройкам. В малых группах не встретилось ни одного случая, когда робот у стенки имел соседа. Для этого сочетания условий применена та же поправка к суммарной скорости.</p>
- <p>Форму поправки выбрали после анализа ошибок на этих двух записях. Для подгонки коэффициентов использовали только малые группы. Доля роботов в крупнейшей компоненте зависит от порога соседства.</p>
+ <p>Форму поправки выбрали после анализа ошибок на этих двух записях. Для подгонки коэффициентов использовали только малые группы.</p>
  <p>Каждый запуск начинается с двух секунд наблюдений. Дальше модель сама рассчитывает движение. В каждой арене использованы пять последовательных фрагментов одной записи. Их границы указаны в секундах от начала записи.</p>
- <p>Белая черта показывает ориентацию робота. Нажмите на робота, чтобы проследить за ним на всех трёх панелях. Для покадрового просмотра используйте стрелки влево и вправо. Граф строится по координатам на каждом шаге 0,2 с.</p>
+ <p>Белая черта показывает ориентацию робота. Нажмите на робота, чтобы проследить за ним на всех трёх панелях. Для покадрового просмотра используйте стрелки влево и вправо.</p>
  <p>Диаметр робота равен 4,87 см. Зона у стенки выделена бежевым. Центр робота попадает в неё, когда зазор между корпусом и стенкой меньше четверти диаметра робота. При каждом шаге симулятор ограничивает выход за стенку и устраняет перекрытия дисков.</p>
- <p>Знак пересечения положителен, когда вектор между центрами поворачивается против часовой стрелки. Алгебраическая сумма учитывает знаки всех пересечений. Средний квадрат смещения рассчитан для пар положений одного робота с интервалом 10 с.</p>
 </details>
 </main>
 <script>
@@ -192,7 +190,6 @@ const $ = id => document.getElementById(id);
 const panels = Array.from(document.querySelectorAll("article"));
 const canvases = panels.map(p => p.querySelector("canvas"));
 const end = data.frames - 1, n = data.robots;
-const bytesPerFrame = Math.ceil(n*(n-1)/16);
 const number = (v, digits=2) => v.toFixed(digits).replace(".", ",").replace("-", "−");
 let arena, run, models, traces, selected=-1, frame=5/data.step;
 let playing=false, previous, request;
@@ -207,7 +204,6 @@ function unpack(t){
   t.points[i*3+1]=xy.getInt16(4*i+2,true)/1000;
   t.points[i*3+2]=angle.getFloat32(4*i,true);
  }
- t.links=bytes(t.graph);
  return t;
 }
 
@@ -235,8 +231,7 @@ function paint(trace,side){
  }
  disk(0,0,diameter*cm/2,"#f6ead1","#68737a",1.3);
  disk(0,0,(diameter/2-data.disk/2-data.wall)*cm,"white","#cfb886",.9);
- const graph=$("graph").checked;
- const k=graph ? Math.round(frame) : frame;
+ const k=frame;
  const points=run.direction.map((sign,i)=>{
   const [x,y,a]=sample(trace,i,k);
   return [x*cm,-y*cm,a,sign>0 ? "#245494" : sign<0 ? "#bf542c" : "#6c7881"];
@@ -260,18 +255,6 @@ function paint(trace,side){
   disk(x,y,r*.11,"white");
  }
  g.globalAlpha=1;
- if(graph){
-  g.beginPath();
-  let bit=0;
-  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++,bit++){
-   if(selected>=0 && selected!==i && selected!==j)continue;
-   if(trace.links[k*bytesPerFrame+(bit>>3)]&(1<<(bit&7))){
-    g.moveTo(points[i][0],points[i][1]);g.lineTo(points[j][0],points[j][1]);
-   }
-  }
-  g.lineWidth=3.4;g.strokeStyle="#fffc";g.stroke();
-  g.lineWidth=1.6;g.strokeStyle="#131e26";g.stroke();
- }
  if(selected>=0)disk(points[selected][0],points[selected][1],r+1,null,"#15191c",2.3);
 }
 
@@ -317,16 +300,13 @@ function updateStats(){
  const values=$("scope").value==="mean" ? arena.mean : run.table;
  for(const [key,label] of [
   ["speed_cm_s","Средняя скорость, см/с"],
-  ["largest_fraction","Крупнейшая компонента"],
-  ["crossings_s","Пересечения в секунду"],
-  ["per_cm","Пересечений на 1 см пути роя"],
-  ["components","Число компонент связности"],
-  ["writhe_s","Сумма знаков пересечений в секунду"],
+  ["abs_spin_rad_s","Средний модуль угловой скорости, рад/с"],
+  ["wall_fraction","Доля роботов у стенки"],
+  ["contact_fraction","Доля роботов с соседом"],
   ["msd_10s_cm2","Средний квадрат смещения за 10 с, см²"]]){
   addRow(body,label,models.map(m=>{
    const row=values[m];
-   if(key==="per_cm")return row.speed_cm_s>0?number(row.crossings_s/(n*row.speed_cm_s),3):"–";
-   if(key==="largest_fraction")return number(100*row[key],1)+" %";
+   if(key==="wall_fraction" || key==="contact_fraction")return number(100*row[key],1)+" %";
    return number(row[key]);
   }));
  }
@@ -373,13 +353,13 @@ $("diameter").onchange=$("window").onchange=updateRun;
 $("scope").onchange=updateStats;$("component").onchange=updateScores;
 $("play").onclick=play;$("reset").onclick=()=>jump(0);
 $("time").oninput=e=>jump(Number(e.target.value));
-$("trails").onchange=$("graph").onchange=render;
+$("trails").onchange=render;
 $("clear").onclick=()=>{selected=-1;render();};
 canvases.forEach((node,side)=>node.onclick=e=>{
  const cm=node.clientWidth/(Number($("diameter").value)+1.5);
  const x=(e.offsetX-node.clientWidth/2)/cm, y=(node.clientWidth/2-e.offsetY)/cm;
  let best=data.disk/2, robot=-1;
- const k=$("graph").checked?Math.round(frame):frame;
+ const k=frame;
  for(let i=0;i<n;i++){
   const [u,v]=sample(traces[side],i,k);
   const d=Math.hypot(u-x,v-y);

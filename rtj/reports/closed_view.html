@@ -103,7 +103,6 @@ tr.active{background:#f0f3f5;font-weight:600}
  <div class="tools">
   <span id="selected" class="minor">Select a robot to follow it</span><button id="clear" hidden>Clear</button>
   <label><input id="trails" type="checkbox">Paths</label>
-  <label><input id="edges" type="checkbox">Neighbours</label>
  </div>
 </div>
 <div class="playback">
@@ -123,7 +122,7 @@ tr.active{background:#f0f3f5;font-weight:600}
 <canvas id="chart" aria-label="Values at each 0.2 s step"></canvas>
 <div class="info description">
  <div><h2>Simulation</h2><p>Each fit uses three recordings of pairs or trios. The model sums the contributions of nearby robots. The control omits these terms. After two seconds of tracking, each simulation runs independently and resolves disk overlaps at each step.</p></div>
- <div><h2>Measurements</h2><p>The numbers below each arena average all steps since the start. The plot shows each step. A white line shows the heading. Neighbour links join centres less than 5.357 cm apart.</p></div>
+ <div><h2>Measurements</h2><p>The numbers below each arena average all steps since the start. The plot shows each step. A white line shows the heading. Two robots count as neighbours when their centres are less than 5.357 cm apart.</p></div>
 </div>
 <div class="info" id="errors">
  <div><h2>Velocity error over 0.2 s</h2><p>For this separate test, each prediction starts from the measured state. The table gives the root mean squared error of the velocity vector in cm/s across the test recording.</p></div>
@@ -212,17 +211,6 @@ function paint(t,side){
   circle(x,y,radius*.11,"white");
  }
  g.globalAlpha=1;
- if($("edges").checked){
-  const pairs=t.pairs[k];
-  g.beginPath();
-  for(let j=0;j<pairs.length;j+=2){
-   const a=pairs[j], b=pairs[j+1];
-   if(selected>=0 && a!==selected && b!==selected)continue;
-   g.moveTo(points[a][0],points[a][1]);g.lineTo(points[b][0],points[b][1]);
-  }
-  g.lineWidth=3.4;g.strokeStyle="#ffffffdd";g.stroke();
-  g.lineWidth=1.5;g.strokeStyle="#10171c";g.stroke();
- }
  if(selected>=0)circle(points[selected][0],points[selected][1],radius+1,null,"#15191c",2.4);
  if(k!==shown){
   const values=panels[side].querySelectorAll("b");
@@ -326,7 +314,7 @@ function setSize(){
 $("size").onchange=setSize;$("fit").onchange=setFit;$("window").onchange=setWindow;
 $("play").onclick=play;$("restart").onclick=()=>jump(0);
 $("time").oninput=e=>jump(Number(e.target.value));
-$("trails").onchange=()=>render();$("edges").onchange=()=>render();
+$("trails").onchange=()=>render();
 $("field").onchange=chart;$("clear").onclick=()=>follow(-1);
 $("chart").onclick=e=>jump((e.offsetX-pad)/($("chart").clientWidth-2*pad)*end);
 arenas.forEach((node,side)=>node.onclick=e=>{

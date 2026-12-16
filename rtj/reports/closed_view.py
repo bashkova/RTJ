@@ -20,16 +20,16 @@ def series(p, angle):
     spin = np.abs(np.diff(angle, axis=0)).mean(axis=1) / STEP
     n = p.shape[1]
     i, j = np.triu_indices(n, k=1)
-    pairs, count = [], []
+    count = []
     for start in range(0, len(p), 128):
         part = p[start:start + 128]
         active = np.linalg.norm(part[:, i] - part[:, j], axis=-1) < CONTACT
-        for edges in active:
-            ends = np.stack((i[edges], j[edges]), axis=1).ravel()
-            pairs.append(ends.tolist())
-            count.append(len(np.unique(ends)) * 100 / n)
+        times, pairs = np.nonzero(active)
+        near = np.zeros((len(part), n), dtype=bool)
+        near[times, i[pairs]] = near[times, j[pairs]] = True
+        count.extend((near.sum(axis=1) * 100. / n).tolist())
     return dict(speed=[None, *speed.round(7).tolist()], spin=[None, *spin.round(7).tolist()],
-                nearby=count, pairs=pairs)
+                nearby=count)
 
 
 def pack(data, n):

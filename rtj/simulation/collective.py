@@ -1,33 +1,22 @@
 """Observables on a common time grid for recorded and simulated swarms."""
 import numpy as np
-from scipy.sparse import csr_matrix
-from scipy.sparse.csgraph import connected_components
 
 
 def _contacts(points, threshold):
-    """Average contact occupancy, degree and largest component over frames."""
+    """Mean fraction with a neighbour and mean number of neighbours per robot."""
     frames, n = points.shape[:2]
     i, j = np.triu_indices(n, k=1)
-    occupied = edges = largest = 0
+    occupied = pairs = 0
     for start in range(0, frames, 256):
         block = points[start:start + 256]
         delta = block[:, i] - block[:, j]
         time, pair = np.nonzero(np.sum(delta ** 2, axis=-1) < threshold ** 2)
-        edges += len(pair)
-
-        # A separate block of n vertices per frame keeps successive graphs disjoint.
-        size = len(block) * n
-        src, dst = time * n + i[pair], time * n + j[pair]
-        incident = np.zeros(size, dtype=bool)
-        incident[src] = incident[dst] = True
-        occupied += np.count_nonzero(incident)
-        graph = csr_matrix((np.ones(len(src), dtype=bool), (src, dst)), shape=(size, size))
-        _, labels = connected_components(graph, directed=False)
-        component_sizes = np.bincount(labels)[labels].reshape(len(block), n)
-        largest += component_sizes.max(axis=1).sum()
-
+        pairs += len(pair)
+        nearby = np.zeros((len(block), n), dtype=bool)
+        nearby[time, i[pair]] = nearby[time, j[pair]] = True
+        occupied += np.count_nonzero(nearby)
     count = frames * n
-    return float(occupied / count), float(2 * edges / count), float(largest / count)
+    return float(occupied / count), float(2 * pairs / count)
 
 
 def statistics(pos, angle, step=0.2, diameter=4.87, radius=20.):
@@ -51,7 +40,7 @@ def statistics(pos, angle, step=0.2, diameter=4.87, radius=20.):
     distance = np.linalg.norm(pos, axis=2)
     r = distance[1:]
     hist = np.histogram(np.minimum(r / envelope, 1.), bins=10, range=(0., 1.))[0]
-    fraction, degree, largest = _contacts(pos[1:], 1.10 * diameter)
+    fraction, neighbours = _contacts(pos[1:], 1.10 * diameter)
 
     v = np.diff(pos, axis=0) / step
     cross = pos[:-1, :, 0] * v[..., 1] - pos[:-1, :, 1] * v[..., 0]
@@ -65,8 +54,7 @@ def statistics(pos, angle, step=0.2, diameter=4.87, radius=20.):
 
     return dict(speed_cm_s=float(np.mean(np.linalg.norm(v, axis=2))),
                 abs_spin_rad_s=float(np.mean(np.abs(np.diff(angle, axis=0))) / step),
-                contact_fraction=fraction, mean_degree=degree,
-                largest_component_fraction=largest,
+                contact_fraction=fraction, mean_neighbours=neighbours,
                 wall_fraction=float(np.mean(envelope - r < 0.25 * diameter)),
                 radius_cm=float(np.mean(r)), radial_hist=(hist / r.size).tolist(),
                 circulation_cm_s=float(np.mean(tangential)), msd_10s_cm2=msd)

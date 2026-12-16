@@ -1,16 +1,19 @@
 # Robot trajectories
 
-The repository includes four CSV channels for one robot and five recordings of larger swarms. Three additional experiments follow the same robots as the group grows. Run the examples from the repository root.
+The repository includes single-robot CSVs at PWM 10 and PWM 20, and five recordings of larger swarms. Three additional experiments follow the same robots as the group grows. Run the examples from the repository root.
 
 | Source | Robots | Sampling rate | Positions returned by the reader |
 | --- | ---: | ---: | --- |
-| [Single robot](single/) | 1 | 25 Hz | pixels |
+| [Single robot, PWM 20](single/pwm20.csv) | 1 | 50 Hz | centimetres from the arena centre |
+| [Single robot, PWM 10](single/) | 1 | 25 Hz | pixels |
 | [Swarm recordings](swarm/) | 30 or 40 | 25 Hz | pixels |
-| [Downloaded experiments](#growing-swarms) | 2–30 per stage | 50 Hz | centimetres from the arena centre |
+| [Downloaded experiments](#growing-swarms) | 1–30 per stage | 50 Hz | centimetres from the arena centre |
 
 All readers return time in seconds and unwrapped angles in radians. A 0.20 s interval spans 5 sampling periods at 25 Hz and 10 at 50 Hz. Match the time interval when comparing models.
 
 ## Single robot
+
+[The PWM 20 table](single/pwm20.csv) contains the three N = 1 stages from the pinned growth series. There are 3,000 rows per series, with time in seconds, positions in centimetres, unwrapped heading in radians, ID and a validity flag. The [preparation step](../rtj/rule/tracks.py) regenerates this table as `single_pwm20.csv` in the run folder and retains the full precision for fitting. The 25 Hz track below is preserved separately.
 
 [The CSV reader](../rtj/io/single.py) aligns the time, x, y and heading channels recorded at PWM 10. It drops the first seven stationary frames, sets the first retained timestamp to zero and returns 1,494 samples.
 
@@ -51,7 +54,7 @@ python -m rtj.io.sweeps
 
 If you already have `Experiment_1.zip`, `Experiment_2.zip` and `Experiment_3.zip`, pass their directory with `--folder` and use the same path for the `folder` argument of `load_stage`. The [reader](../rtj/io/sweeps.py) verifies the SHA-256 digest of each archive before reading its pickle files in memory.
 
-Each experiment used PWM 20 and a 40 cm arena. The reader accepts stages from 2 to 30 robots. Most stages have 2,851 frames. Experiment 2 at 20 robots and experiment 3 at 30 robots have 2,850 each. Use `len(stage.time)` when splitting a recording.
+Each experiment used PWM 20 and a 40 cm arena. The reader accepts stages from 1 to 30 robots. Most stages have 2,851 frames. Experiment 2 at 20 robots and experiment 3 at 30 robots have 2,850 each. Use `len(stage.time)` when splitting a recording.
 
 ```python
 from rtj.io.sweeps import load_stage

@@ -9,16 +9,15 @@ from rtj.simulation.collective import radial_tv, statistics
 
 
 class CollectiveTests(unittest.TestCase):
-    def test_graph_resets_each_frame_and_excludes_initial_geometry(self):
-        # Frame one has a chain of three and an isolated vertex. Frame two
-        # has two pairs. The initial clique contributes only to displacement.
+    def test_contacts_reset_each_frame_and_exclude_initial_geometry(self):
+        # Three robots have neighbours in the first step, four in the next.
+        # The initial positions contribute only to displacement.
         pos = np.zeros((3, 4, 2))
         pos[1, :, 0] = [-10, -5, 0, 10]
         pos[2, :, 0] = [-10, -5, 5, 10]
         summary = statistics(pos, np.zeros((3, 4)))
         self.assertAlmostEqual(summary["contact_fraction"], 7 / 8)
-        self.assertAlmostEqual(summary["mean_degree"], 1.)
-        self.assertAlmostEqual(summary["largest_component_fraction"], 5 / 8)
+        self.assertAlmostEqual(summary["mean_neighbours"], 1.)
         self.assertEqual(summary["radius_cm"], 55 / 8)
         self.assertEqual(summary["speed_cm_s"], 30 / 8 / 0.2)
         self.assertIsNone(summary["msd_10s_cm2"])
@@ -42,7 +41,6 @@ class CollectiveTests(unittest.TestCase):
         self.assertAlmostEqual(s["speed_cm_s"], np.sqrt(2) / .5)
         self.assertEqual(s["circulation_cm_s"], 2.)
         self.assertEqual(s["abs_spin_rad_s"], 9.)
-        self.assertEqual(s["largest_component_fraction"], 1.)
         self.assertEqual(s["contact_fraction"], 0.)
         self.assertEqual(statistics(pos[::-1], angle, .5)["circulation_cm_s"], -2.)
         rotated = statistics(pos @ np.array([[0, -1], [1, 0]]), angle + np.pi / 2, .5)
@@ -54,7 +52,6 @@ class CollectiveTests(unittest.TestCase):
         pos[1:257, 1, 1] = 8
         pos[257:, 1, 1] = 5
         s = statistics(pos, np.zeros((301, 2)))
-        self.assertAlmostEqual(s["largest_component_fraction"], (256 * .5 + 44) / 300)
         self.assertAlmostEqual(s["contact_fraction"], 44 / 300)
         angle = np.zeros((51, 1))
         self.assertAlmostEqual(statistics(pos[:51, :1], angle)["msd_10s_cm2"], 100.)

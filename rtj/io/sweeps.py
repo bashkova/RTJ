@@ -1,4 +1,4 @@
-"""Swarm sizes 2 through 30 from the three 50 Hz EPDE experiments (PWM 20, D40)."""
+"""Swarm sizes 1 through 30 from the three 50 Hz EPDE experiments (PWM 20, D40)."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 import numpy as np
 
-from rtj.local.spin import Recording
+from rtj.io.recording import Recording
 from rtj.paths import ROOT
 
 REVISION = "1e4e6a7744ed1882c4f0c1fe3ea3f7fbfb5951da"
@@ -53,8 +53,8 @@ def load_stage(experiment, n, folder=ARCHIVES):
     """Read one complete recording. A verified ZIP fixes the exact pickle contents."""
     from io import BytesIO
 
-    if n not in range(2, 31) or experiment not in DIGESTS:
-        raise ValueError("Expected experiment 1, 2 or 3 and 2 <= N <= 30")
+    if n not in range(1, 31) or experiment not in DIGESTS:
+        raise ValueError("Expected experiment 1, 2 or 3 and 1 <= N <= 30")
     data = (Path(folder) / f"Experiment_{experiment}.zip").read_bytes()
     verify(data, experiment)
     suffix = f"N={n}_[N=[1,30]_PWM_20_ccw_cw_D_40cm_exp_{experiment}].MP4.pickle"

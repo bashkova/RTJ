@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка локального правила движения</title>
+<style>
+:root{color-scheme:light;--ink:#172e42;--muted:#516579;--line:#c9d4db;--rule:#e5e9ec;--blue:#245494;--orange:#ba4d25;--accent:#007361}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.45 "IBM Plex Sans","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:93%;max-width:1120px;margin:22px auto 46px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,2.4vw,31px);letter-spacing:-.03em;line-height:1.15}
+h2{font-size:19px;letter-spacing:-.012em}
+p,.small{font-size:14px;color:var(--muted);margin-top:5px}
+header,.row,.filters,.legend,label,.actions,.transport,.eventnav,.key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding-bottom:13px;border-bottom:2px solid var(--ink)}
+.filters,.legend,.actions,.transport,label{font-size:14px}
+.legend{color:var(--muted)}
+label,.key{gap:6px}
+.key:before{content:"";width:11px;height:11px;border-radius:50%;background:var(--color)}
+select,button,input{cursor:pointer;font:inherit;color:inherit;accent-color:var(--accent)}
+select,button{background:white;border:1px solid #acbac6;padding:6px 10px;border-radius:4px;line-height:1.35}
+select:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+select:hover,button:hover{border-color:var(--ink)}
+input[type=checkbox]{width:15px;height:15px;margin:0}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:15px 0 8px}
+article{text-align:center}
+article p{margin:1px 0 6px}
+canvas{display:block;width:100%;max-width:43vh;aspect-ratio:1;margin:auto;touch-action:manipulation;cursor:crosshair}
+#chosen{padding:0 2px;color:var(--blue);border:none;text-decoration:underline}
+#play{min-width:76px;color:white;background:var(--ink);font-weight:600;border-color:var(--ink)}
+.transport{margin-top:10px;border-block:1px solid var(--line);padding:11px 0}
+#seek{flex:1;min-width:45px;margin:0}
+#clock{min-width:108px;text-align:right;font-size:15px}
+#event{margin:12px 0;padding:12px 16px;background:#f3f7fa;border-left:3px solid var(--accent)}
+#event p{font-size:14px}
+#event .row{margin-bottom:5px}
+#eventTitle{font-weight:600}
+#event button{padding:3px 10px}
+#readout{font-weight:600}
+section{margin-top:20px}
+.tablebox{overflow-x:auto;margin:9px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;border-bottom:1px solid var(--rule);padding:6px 9px}
+th{font-weight:600;line-height:1.3}
+tbody th{font-weight:400}
+th:first-child{text-align:left}
+thead th{background:#eff4f7}
+th+th,td{width:18%}
+.pass{color:#006e5b}.fail{color:#90431d}.insufficient{color:var(--muted)}
+details{padding:12px 0;border-top:1px solid var(--line);margin-top:16px}
+summary{cursor:pointer;font-weight:600}
+details p{max-width:93ch}
+#verdict{font-weight:600}
+#status{color:#7b401b;max-width:100ch}
+[hidden]{display:none!important}
+@media(max-width:980px){
+ .panels,.legend,.actions,.filters,.row,.transport{gap:9px}
+ h2{font-size:17px}
+ p,article p,.legend,.actions,label,th,td,.small{font-size:13px}
+ th,td{padding:6px 7px}
+}
+@media(max-width:700px){
+ .panels{gap:6px}article h2{font-size:15px}article p{font-size:12px;min-height:34px}
+ header{gap:10px}.filters{gap:8px}
+ .legend,.actions,.transport{font-size:13px;gap:8px}
+ #seek{order:10;min-width:100%}#clock{margin-left:auto;font-size:13px;min-width:88px}
+ select,button{padding:6px}#play{min-width:64px}
+ .tablebox{margin-top:6px}th,td{font-size:12px;padding:5px 4px;min-width:68px}
+ th:first-child{min-width:112px}#event{padding:9px}
+}
+@media(max-width:540px){
+ main{margin-top:15px}
+ .panels{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+ article:first-child{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+ article:first-child canvas{grid-column:1;grid-row:1/3}
+ article:first-child h2{align-self:end}
+ article p{margin:3px 0;min-height:0}
+ .legend,.actions{gap:6px 9px;font-size:12px}
+ #event p{font-size:12px}.eventnav{gap:7px}
+}
+@supports not (aspect-ratio:1){
+ .filters>*,.legend>*,.actions>*,.transport>*,.eventnav>*{margin:3px 5px}
+ .key:before,label input{margin-right:5px}label select{margin-left:5px}
+ .transport #seek{margin:4px}
+ canvas{width:94%}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><h1>Проверка локального правила</h1><p id="split"></p></div>
+ <div class="filters">
+  <label>Прогон<select id="fold"></select></label>
+  <label>Роботов<select id="size"></select></label>
+ </div>
+</header>
+<div class="panels">
+ <article><h2>Эксперимент</h2><p id="measured"></p><canvas aria-label="Измеренные координаты"></canvas></article>
+ <article><h2>С правилом</h2><p>Сумма вкладов соседей</p><canvas aria-label="Модель с правилом"></canvas></article>
+ <article><h2>Без правила</h2><p>Без поправки на соседей</p><canvas aria-label="Контрольная модель"></canvas></article>
+</div>
+<div class="row">
+ <div class="legend">
+  <span>Вращение</span>
+  <span class="key" style="--color:var(--blue)">Против часовой</span>
+  <span class="key" style="--color:var(--orange)">По часовой</span>
+ </div>
+ <div class="actions">
+  <button id="chosen" hidden></button>
+  <label><input id="trails" type="checkbox">След за 3 с</label>
+  <button id="inspect">Разобрать встречу</button>
+ </div>
+</div>
+<div class="transport">
+ <button id="play">Пуск</button><button id="reset">В начало</button>
+ <input id="seek" type="range" min="0" step="1" value="0" aria-label="Время с начала запуска">
+ <span id="clock"></span>
+ <select id="speed" aria-label="Скорость воспроизведения"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select>
+</div>
+<div id="event" hidden>
+ <div class="row"><span id="eventTitle"></span>
+  <div class="eventnav"><button id="back" aria-label="Предыдущая встреча">←</button><span id="index"></span><button id="next" aria-label="Следующая встреча">→</button><button id="close">Закрыть</button></div>
+ </div>
+ <div id="readout"></div>
+ <p>Кольцо выделяет выбранного робота. Стрелка на записи показывает, в какую сторону его скорость за следующий шаг отклонилась от прогноза свободного движения. Остаток включает шум измерений.</p>
+ <p>Положительная радиальная скорость направлена от соседа. Знаки поперечной и угловой составляющих учитывают направление вращения робота. Для каждой встречи с одним соседом вдали от стенки выбран момент наибольшего сближения среди кадров с шагом 0,2 с. Можно увидеть одну встречу со стороны каждого участника.</p>
+</div>
+<p class="small" id="caption"></p>
+<p id="status"></p>
+<section>
+ <div class="row">
+  <h2>Сравнение с экспериментом</h2>
+  <label>Показать<select id="kind"><option value="values">Средние значения</option><option value="errors">Ошибки и критерий 7</option></select></label>
+ </div>
+ <div class="tablebox">
+  <table aria-label="Результаты симуляции"><thead><tr></tr></thead><tbody></tbody></table>
+ </div>
+ <p id="verdict"></p>
+ <p id="explain"></p>
+</section>
+<details>
+ <summary>Как устроена проверка</summary>
+ <p id="protocol"></p>
+ <p>Проверяем перенос правила взаимодействия. Параметры свободного движения оцениваются отдельно по участкам без близких соседей в проверяемой серии. Если таких наблюдений мало, используем записи малых групп из той же серии.</p>
+ <p>Цвет задаётся знаком среднего вращения робота в записи. У двух роботов одинакового цвета совпадает хиральность. Короткая белая черта обозначает ориентацию. Чтобы проследить за одним роботом на трёх панелях, нажмите на него. Стрелки на клавиатуре перемещают время на один шаг.</p>
+ <p>Симуляции стартуют из одного измеренного состояния. В каждом повторе обе модели получают одинаковые случайные возмущения, а между повторами шум меняется. Стенка ограничивает движение, перекрытия дисков устраняются в обеих моделях. Пропуски в записи исключены из сравнения на всех трёх панелях.</p>
+ <p>В длительности встреч входят только полностью наблюдаемые эпизоды. Угловая скорость усредняется со знаком. Случайные отклонения и различия в составе группы влияют на результаты.</p>
+ <p>Ошибку распределений расстояния, радиуса и длительности встреч измеряем расстоянием Вассерштейна. Для угловой скорости берём модуль разности средних, для среднего квадрата смещения усредняем модуль разности по всем доступным задержкам. Разброс серий равен средней попарной ошибке трёх экспериментальных записей при данном размере роя.</p>
+</details>
+</main>
+<script>
+"use strict";
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const fmt=(x,n=2)=>x==null?"—":x.toFixed(n).replace(".",",").replace("-","−");
+const canvases=Array.from(document.querySelectorAll("canvas"));
+const models=["observed","rule","control"];
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let current,traces,valid,n,end,frame=0,selected=-1,eventIndex=-1,playing=false,previous,raf;
+function point(trace,i,k){
+ const t=Math.floor(k),f=k-t;
+ const a=(t*n+i)*3,b=t===end?a:a+3*n;
+ return [0,1,2].map(j=>trace[a+j]+f*(trace[b+j]-trace[a+j]));
+}
+function visible(i){
+ return valid[Math.floor(frame)*n+i] && valid[Math.ceil(frame)*n+i];
+}
+function paint(trace,side){
+ const node=canvases[side],w=node.clientWidth;
+ if(!w)return;
+ const pixels=Math.round(w*Math.min(3,window.devicePixelRatio || 1));
+ if(node.width!==pixels||node.height!==pixels){node.width=pixels;node.height=pixels;}
+ const g=node.getContext("2d"),scale=pixels/w;
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,pixels,pixels);
+ g.setTransform(scale,0,0,scale,pixels/2,pixels/2);g.lineCap="round";
+ const cm=w/(2*data.radius+1.6), r=data.diameter*cm/2, ev=current.events[eventIndex];
+ function disk(x,y,a,fill,outline,weight){
+  g.beginPath();g.arc(x,y,a,0,2*Math.PI);
+  if(fill){g.fillStyle=fill;g.fill();}
+  if(outline){g.strokeStyle=outline;g.lineWidth=weight;g.stroke();}
+ }
+ disk(0,0,data.radius*cm,"#fbfcfd","#758799",1.3);
+ for(let i=0;i<n;i++){
+  if(!visible(i))continue;
+  const [u,v,a]=point(trace,i,frame),x=u*cm,y=-v*cm;
+  const col=current.signs[i]>0?"#245494":"#ba4d25";
+  g.globalAlpha=selected===-1||selected===i||(ev&&ev.j===i)?1:.21;
+  if($("trails").checked){
+   g.beginPath();let line=false;
+   for(let j=Math.max(0,Math.floor(frame)-Math.round(3/data.step));j<=Math.floor(frame);j++){
+    const t=j*n+i;
+    if(!valid[t]){line=false;continue;}
+    const X=trace[3*t]*cm,Y=-trace[3*t+1]*cm;
+    if(line)g.lineTo(X,Y);else g.moveTo(X,Y);line=true;
+   }
+   g.lineTo(x,y);g.strokeStyle=col;g.lineWidth=Math.max(1.2,.22*cm);g.stroke();
+  }
+  disk(x,y,r,col,"white",Math.max(1,cm*.14));
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+.73*r*Math.cos(a),y-.73*r*Math.sin(a));
+  g.strokeStyle="white";g.lineWidth=Math.max(1.1,cm*.24);g.stroke();
+  disk(x,y,.11*r,"white");
+ }
+ g.globalAlpha=1;
+ if(selected<0||!visible(selected))return;
+ const [u,v]=point(trace,selected,frame),x=cm*u,y=-cm*v;
+ disk(x,y,r+1,null,"#152b3c",2.4);
+ if(!ev||side!==0||Math.hypot(ev.dx,ev.dy)<1e-8)return;
+ g.save();g.translate(x,y);g.rotate(Math.atan2(-ev.dy,ev.dx));
+ const length=Math.min(2*r,Math.max(r,cm*data.radius-Math.hypot(x,y)));
+ g.beginPath();g.moveTo(0,0);g.lineTo(length,0);
+ g.moveTo(length-.45*r,-.27*r);g.lineTo(length,0);g.lineTo(length-.45*r,.27*r);
+ g.strokeStyle="#fff";g.lineWidth=5;g.stroke();g.strokeStyle="#101d26";g.lineWidth=2.2;g.stroke();g.restore();
+}
+function render(){
+ traces.forEach(paint);
+ $("seek").value=Math.round(frame);
+ $("clock").textContent=fmt(Math.round(frame)*data.step,1)+" / "+fmt(end*data.step,1)+" с";
+ $("seek").setAttribute("aria-valuetext",$("clock").textContent);
+ $("chosen").hidden=selected<0 || eventIndex>=0;
+ if(selected>=0)$("chosen").textContent="Робот "+current.ids[selected]+" ×";
+ $("event").hidden=eventIndex<0;
+}
+function pause(){
+ playing=false;cancelAnimationFrame(raf);$("play").textContent="Пуск";
+}
+function leave(){
+ if(eventIndex>=0)selected=-1;
+ eventIndex=-1;
+}
+function jump(k){
+ pause();leave();frame=Math.max(0,Math.min(end,Math.round(k)));render();
+}
+function tick(t){
+ if(!playing)return;
+ frame=Math.min(end,frame+Math.max(0,t-previous)*Number($("speed").value)/(1000*data.step));
+ previous=t;render();if(frame===end)pause();else raf=requestAnimationFrame(tick);
+}
+function play(){
+ if(playing){jump(frame);return;}
+ leave();if(frame===end)frame=0;
+ playing=true;previous=performance.now();$("play").textContent="Пауза";raf=requestAnimationFrame(tick);
+}
+function inspect(index){
+ pause();const count=current.events.length;if(!count)return;
+ eventIndex=(index+count)%count;
+ const e=current.events[eventIndex];
+ selected=e.i;frame=e.frame;
+ const same=current.signs[e.i]===current.signs[e.j];
+ $("eventTitle").textContent="Робот "+current.ids[e.i]+" и сосед "+current.ids[e.j]+" · "+(same?"вращаются в одну сторону":"вращаются в разные стороны");
+ $("index").textContent=(eventIndex+1)+" из "+count;
+ $("readout").textContent="Расстояние "+fmt(e.r*data.diameter)+" см  ·  Радиально "+fmt(e.vr)+" см/с  ·  Поперёк "+fmt(e.vt)+" см/с  ·  Вращение "+fmt(e.dw)+" рад/с";
+ render();
+}
+function metrics(){
+ const errors=$("kind").value==="errors";
+ const labels={
+  pair_distance:"Между центрами, см",radius:"До центра арены, см",omega:"Угловая скорость, рад/с",
+  duration:"Длительность встречи, с",msd:errors?"Средний квадрат смещения, см²":"Квадрат смещения за 10 с, см²"
+ };
+ const types={"1":"одинаковое вращение","-1":"разное вращение"};
+ const verdict={pass:"Да",fail:"Нет",insufficient:"Мало данных"};
+ const header=document.querySelector("thead tr"),body=document.querySelector("tbody");
+ header.textContent="";body.textContent="";
+ const titles=errors?["Показатель","С правилом","Без правила","Разброс серий","Критерий 7"]:["Показатель","Эксперимент","С правилом","Без правила"];
+ function cell(row,type,value){const col=document.createElement(type);col.textContent=value;row.append(col);return col;}
+ titles.forEach(t=>cell(header,"th",t));
+ const order=["pair_distance","duration","radius","msd","omega"];
+ const rows=current.table.slice().sort((a,b)=>order.indexOf(a.metric)-order.indexOf(b.metric)||Math.abs(a.chi)-Math.abs(b.chi)||b.chi-a.chi);
+ for(const item of rows){
+  const row=body.insertRow(),title=cell(row,"th",labels[item.metric]);
+  if(item.chi){title.append(document.createElement("br"));const note=document.createElement("small");note.textContent=types[item.chi];title.append(note);}
+  (errors?item.errors:item.values).forEach(v=>cell(row,"td",fmt(v,errors?3:2)));
+  if(errors)cell(row,"td",verdict[item.status]).className=item.status;
+ }
+ const passed=rows.filter(r=>r.status==="pass").length;
+ const missing=rows.filter(r=>r.status==="insufficient").length;
+ $("verdict").textContent="Критерий 7 выполнен для "+passed+" из "+rows.length+" показателей"+(missing?". Недостаточно данных для "+missing:"")+".";
+ $("explain").textContent=errors?
+ "Чем меньше ошибка, тем точнее расчёт. Модель с правилом должна дать меньшую ошибку, чем контроль, и уложиться в разброс между сериями. Прочерк означает, что сравнить результаты нельзя.":
+ "Для эксперимента взята одна запись. Каждый столбец модели усреднён по "+data.repeats+" повторам. Для проверки распределений и кривой смещения выберите «Ошибки и критерий 7».";
+}
+function update(){
+ pause();selected=-1;eventIndex=-1;
+ const fold=data.folds[$("fold").value];n=Number($("size").value);
+ current=fold.tracks[n];end=current.count-1;frame=Math.min(Math.round(5/data.step),end);
+ traces=models.map(k=>new Float32Array(bytes(current.traces[k]).buffer));valid=bytes(current.valid);
+ $("seek").max=end;
+ $("split").textContent="Правило подобрано по сериям "+fold.training.join(" и ")+" для групп из "+fold.fitted.join(", ").replace(/, (\d+)$/, " и $1")+" роботов. Проверка на серии "+fold.test+".";
+ $("measured").textContent="Серия "+fold.test+" · "+n+" роботов";
+ $("inspect").hidden=!current.events.length;
+ $("caption").textContent="Показан первый из "+data.repeats+" повторов. Обе модели получают одинаковый шум. Шаг "+fmt(data.step,1)+" с. Диаметр арены "+fmt(2*data.radius,0)+" см.";
+ $("status").textContent=fold.shifted?
+ "Диагностический расчёт. В обучающих данных радиальный отклик остался даже после сдвига траектории соседа на "+fmt(data.shift,0)+" с. Влияние соседа пока не подтверждено.":
+ "Диагностический расчёт. Перенос правила оцениваем по результатам всех проверок.";
+ $("protocol").textContent="Вклад каждого соседа учитывается на расстоянии до "+fmt(data.cutoff,1)+" диаметра робота. Встреча начинается, когда расстояние между центрами становится меньше "+fmt(data.contact,2)+" диаметра. Диаметр робота равен "+fmt(data.diameter)+" см. Расчёт начинается через "+fmt(current.first/data.fps,2)+" с после начала записи.";
+ metrics();render();
+}
+for(const [key,f] of Object.entries(data.folds))$("fold").add(new Option(key+" · серия "+f.test,key));
+for(const n of data.sizes)$("size").add(new Option(n,n));$("size").value="20";
+$("fold").onchange=$("size").onchange=update;
+$("kind").onchange=metrics;$("trails").onchange=render;
+$("play").onclick=play;$("reset").onclick=()=>jump(0);$("seek").oninput=e=>jump(Number(e.target.value));
+$("chosen").onclick=$("close").onclick=()=>{leave();selected=-1;render();};
+$("inspect").onclick=()=>{const index=current.events.findIndex(e=>e.frame>=frame);inspect(index<0?0:index);};
+$("back").onclick=()=>inspect(eventIndex-1);$("next").onclick=()=>inspect(eventIndex+1);
+canvases.forEach((node,side)=>node.onclick=e=>{
+ const cm=node.clientWidth/(2*data.radius+1.6),x=(e.offsetX-node.clientWidth/2)/cm,y=(node.clientWidth/2-e.offsetY)/cm;
+ let hit=-1,dist=data.diameter/2;
+ for(let i=0;i<n;i++){
+  if(!visible(i))continue;
+  const [u,v]=point(traces[side],i,frame),d=Math.hypot(u-x,v-y);
+  if(d<dist){dist=d;hit=i;}
+ }
+ leave();selected=selected===hit?-1:hit;render();
+});
+document.addEventListener("keydown",event=>{
+ if(event.target.matches("input,select,summary")||event.altKey||event.ctrlKey||event.metaKey)return;
+ if(event.code==="Space"&&!event.target.matches("button")){event.preventDefault();play();}
+ if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
+  event.preventDefault();jump(frame+(event.key==="ArrowLeft"?-1:1));
+ }
+});
+window.addEventListener("resize",render);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)jump(frame);});
+update();
+</script>
+</body>
+</html>

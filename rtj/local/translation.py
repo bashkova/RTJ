@@ -1,6 +1,6 @@
 r"""One local interaction law, 1 -> 2 -> many robots (proxy protocol on the swarm recordings).
 
-Per-robot, time-explicit state equations (each trajectory a braid strand):
+Time-explicit state equations for each robot:
     dr_i/dt   = SELF(i, t) + sum_{j touching i} PAIR(i, j, t) + noise          (forward increments, 0.4 s)
     dphi_i/dt = w_i        + sum_{j touching i} TORQUE(i, j, t) + noise
 Pair frame of (i, j) at time t: d = |r_j - r_i|, u = unit vector from j to i (away from j),

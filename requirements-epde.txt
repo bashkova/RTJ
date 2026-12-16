@@ -1,3 +1,18 @@
 -r requirements.txt
+# Direct dependencies for the forward searches and reports, tested on Python 3.12.16.
+numpy==2.3.5
+scipy==1.17.0
+pandas==2.2.3
+matplotlib==3.10.8
+pillow==13.0.0
+scikit-learn==1.8.0
+seaborn==0.13.2
+psutil==7.2.2
+cloudpickle==3.1.3
+dill==0.4.1
+PyYAML==6.0.3
+sympy==1.14.0
+# A platform build of torch 2.8.0 can be installed first. Tests used 2.8.0+cpu.
+torch==2.8.0
 # Forward measurements and CacheStoredTokens.available_at_origin require this API.
 epde @ git+https://github.com/ITMO-NSS-team/EPDE.git@1e4e6a7744ed1882c4f0c1fe3ea3f7fbfb5951da

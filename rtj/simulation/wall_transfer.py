@@ -10,7 +10,7 @@ from rtj.local import drift_transfer as drift
 from rtj.local.run_spin import load_recording
 from rtj.local.spin_transfer import write_csv
 from rtj.simulation.closed import D, H, HISTORY, TOL, initialise, simulate
-from rtj.simulation.collective import _contacts, statistics
+from rtj.simulation.collective import statistics
 from rtj.simulation.run_closed import WINDOW
 from rtj.simulation.transfer import TRAIN_SIZES, fit_size, pooled
 from rtj.simulation.wall import attenuate, estimate_gain
@@ -124,8 +124,6 @@ def score(rec, models):
 
 def autonomous(rec, models, window):
     """Match the initial conditions for all models, and compare only completed steps."""
-    from rtj.simulation.braid import metrics
-
     h = round(H / (rec.time[1] - rec.time[0]))
     start = (HISTORY + WINDOW * window) * h
     stop = start + WINDOW * h
@@ -148,18 +146,10 @@ def autonomous(rec, models, window):
         traces[prefix + name + '_pos'] = p
         traces[prefix + name + '_angle'] = a
         stats = statistics(p, a, H, D, rec.radius)
-        topology = metrics(p, H)
-        if abs(topology['largest_fraction'] - stats['largest_component_fraction']) > 1e-10:
-            raise RuntimeError("Graph calculations disagree")
-        # Change only the diagnostic graph threshold, holding the trajectory fixed.
-        topology['largest_105'] = _contacts(p[1:], 1.05 * D)[2]
-        topology['largest_115'] = _contacts(p[1:], 1.15 * D)[2]
-        swarm_speed = len(state.pos) * stats['speed_cm_s']
-        topology['crossings_per_cm'] = topology['crossings_s'] / swarm_speed if swarm_speed else None
         names = ('speed_cm_s', 'abs_spin_rad_s', 'wall_fraction', 'contact_fraction',
-                 'mean_degree', 'msd_10s_cm2', 'circulation_cm_s')
+                 'mean_neighbours', 'msd_10s_cm2', 'circulation_cm_s')
         rows.append(dict(diameter=d, window=window, start_s=float(rec.time[start]), model=name,
-                         **{k: stats[k] for k in names}, **topology, corrected_fraction=correction))
+                         **{k: stats[k] for k in names}, corrected_fraction=correction))
     return rows, traces
 
 
