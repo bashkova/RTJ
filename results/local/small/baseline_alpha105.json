@@ -1,0 +1,115 @@
+{
+  "source_commit": "1e4e6a7744ed1882c4f0c1fe3ea3f7fbfb5951da",
+  "window": 10,
+  "alpha": 1.05,
+  "summary": {
+    "time_N2": {
+      "cases": 6,
+      "joint": {
+        "n": 6,
+        "improved": 2,
+        "tied": 3,
+        "worse": 1,
+        "median_gain_pct": 0.0,
+        "with_validation_exposure": 6
+      },
+      "pair": {
+        "n": 2,
+        "improved": 0,
+        "tied": 1,
+        "worse": 1,
+        "median_gain_pct": -18.364901476324846,
+        "with_validation_exposure": 2
+      },
+      "wall": {
+        "n": 0,
+        "improved": 0,
+        "tied": 0,
+        "worse": 0,
+        "median_gain_pct": null,
+        "with_validation_exposure": 0
+      }
+    },
+    "time_N4": {
+      "cases": 12,
+      "joint": {
+        "n": 12,
+        "improved": 3,
+        "tied": 5,
+        "worse": 4,
+        "median_gain_pct": 0.0,
+        "with_validation_exposure": 12
+      },
+      "pair": {
+        "n": 9,
+        "improved": 2,
+        "tied": 3,
+        "worse": 4,
+        "median_gain_pct": 0.0,
+        "with_validation_exposure": 9
+      },
+      "wall": {
+        "n": 4,
+        "improved": 1,
+        "tied": 3,
+        "worse": 0,
+        "median_gain_pct": 0.0,
+        "with_validation_exposure": 3
+      }
+    },
+    "N2_to_N4": {
+      "cases": 6,
+      "joint": {
+        "n": 6,
+        "improved": 2,
+        "tied": 4,
+        "worse": 0,
+        "median_gain_pct": 0.0,
+        "with_validation_exposure": 6
+      },
+      "pair": {
+        "n": 4,
+        "improved": 1,
+        "tied": 3,
+        "worse": 0,
+        "median_gain_pct": 0.0,
+        "with_validation_exposure": 2
+      },
+      "wall": {
+        "n": 0,
+        "improved": 0,
+        "tied": 0,
+        "worse": 0,
+        "median_gain_pct": null,
+        "with_validation_exposure": 0
+      }
+    },
+    "repeat_N4": {
+      "cases": 1,
+      "joint": {
+        "n": 1,
+        "improved": 0,
+        "tied": 1,
+        "worse": 0,
+        "median_gain_pct": 0.0,
+        "with_validation_exposure": 1
+      },
+      "pair": {
+        "n": 1,
+        "improved": 0,
+        "tied": 1,
+        "worse": 0,
+        "median_gain_pct": 0.0,
+        "with_validation_exposure": 1
+      },
+      "wall": {
+        "n": 0,
+        "improved": 0,
+        "tied": 0,
+        "worse": 0,
+        "median_gain_pct": null,
+        "with_validation_exposure": 0
+      }
+    }
+  }
+}

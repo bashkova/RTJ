@@ -1,7 +1,7 @@
 """One focal robot at a time: local prediction of the change in angular speed.
 
 Positions and arena dimensions in cm, times in seconds, orientations in radians.
-See LOCAL_SPIN.md for the estimand and the chronological selection protocol.
+See docs/LOCAL_SPIN.md for the estimand and the chronological selection protocol.
 """
 from dataclasses import dataclass
 from itertools import combinations
@@ -81,6 +81,13 @@ def _geometry(rec, i, alpha, wall_band, diameter):
     }
 
 
+def trailing_slopes(angles, dt, window):
+    """OLS angular velocities indexed by the last frame of each past window."""
+    offsets = (np.arange(window) - (window - 1) / 2) * dt
+    angle = np.unwrap(angles)
+    return sliding_window_view(angle, window) @ (offsets / (offsets @ offsets))
+
+
 def make_rows(rec, robot_id, window=5, alpha=1.1, wall_band=0.25, diameter=4.87):
     """OLS slopes over [t-window+1,t] and [t+1,t+window], without shared frames."""
     if not isinstance(window, (int, np.integer)) or window < 2 or len(rec.time) < 2 * window:
@@ -93,10 +100,8 @@ def make_rows(rec, robot_id, window=5, alpha=1.1, wall_band=0.25, diameter=4.87)
         raise ValueError(f"Unknown robot {robot_id} in {rec.name}")
     i = matches[0]
     dt = (rec.time[-1] - rec.time[0]) / (len(rec.time) - 1)
-    offsets = (np.arange(window) - (window - 1) / 2) * dt
-    angle = np.unwrap(rec.angles[:, i])
-    slopes = sliding_window_view(angle, window) @ (offsets / (offsets @ offsets))
-    idx = np.arange(window - 1, len(angle) - window)
+    slopes = trailing_slopes(rec.angles[:, i], dt, window)
+    idx = np.arange(window - 1, len(rec.time) - window)
     contact, raw = _geometry(rec, i, alpha, wall_band, diameter)
     # Pad and scan each directed pair separately. A change of neighbour ends a run.
     edges = np.diff(np.pad(contact[idx].T.astype(np.int8), ((0, 0), (1, 1))), axis=1)
@@ -113,8 +118,16 @@ WALL = (("wall",), ("wall_depth",), ("wall_cos", "wall_sin"))
 FAMILIES = {"self": (), "pair": PAIR, "wall": WALL, "full": PAIR + WALL}
 
 
+def column(features, term):
+    """Build a monomial of observed features without evaluating arbitrary text."""
+    if term in features:
+        return features[term]
+    left, right = term.split("*")
+    return features[left] * features[right]
+
+
 def _fit(rows, mask, terms):
-    X = np.column_stack([rows.features[k][mask] for k in terms])
+    X = np.column_stack([column(rows.features, k)[mask] for k in terms])
     if len(X) <= X.shape[1]:
         return None
     coef, _, rank, _ = np.linalg.lstsq(X, rows.target[mask], rcond=1e-10)
@@ -123,7 +136,7 @@ def _fit(rows, mask, terms):
 
 def predict(features, coefficients):
     """Predict delta omega [rad/s] given only local features at the origin."""
-    return sum(value * features[key] for key, value in coefficients.items())
+    return sum(value * column(features, key) for key, value in coefficients.items())
 
 
 def fit_laws(rec, robot_id, window=5, alpha=1.1, wall_band=0.25, diameter=4.87):
