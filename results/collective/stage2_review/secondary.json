@@ -1,0 +1,7 @@
+{
+  "status": "Additional sensitivity registered after internal fitting and before external access. Does not replace or relax the primary six tests.",
+  "reason": "The original training-only per-fold w limits for A and B are disjoint. Both tests cannot pass on the same measurement. This is a training heterogeneity finding irrespective of external data.",
+  "model": "Keep the exact inverse-N form and retrain once with equal weight on all 45 internal stages. Primary A/B/C fits remain unchanged.",
+  "uncertainty": "Hierarchical bootstrap, 1000 draws, NumPy default_rng(66000). First draw an array (1000,3) of internal series with replacement, then (1000,3,15) independent indices for stages within each drawn series, with replacement. Refit and take marginal 2.5/97.5 percentiles for k40 and w. Only three independent series are available. These are exploratory stability intervals.",
+  "criterion": "In each arena require K2 for both signs, both external point estimates in the corresponding all-training intervals, and frozen all-training RMSE no higher than sqrt(mean of the three internal inverse-model held-out MSEs). Both arenas must pass. Report separately. No refit on external data for scoring."
+}
