@@ -1,0 +1,108 @@
+{
+  "protocol_sha256": "18b9d1c89bee033f8d0022315e462fded6054e025274d60d5d44613cbf07b0c6",
+  "status": "diagnostic",
+  "eligible": true,
+  "validation_rmse": 1.3215664169062276,
+  "R": 1.2,
+  "contact": 0,
+  "training": "event",
+  "gap": 1,
+  "unit": "cm/s",
+  "response": "radial",
+  "folds": {
+    "A": {
+      "held": 3,
+      "train": [
+        1,
+        2
+      ],
+      "selected": {
+        "R": 1.2,
+        "contact": 0,
+        "coef": [
+          3.0328170520380633
+        ]
+      },
+      "reference": {
+        "R": 1.5,
+        "contact": 0,
+        "coef": [
+          0.8331617117185859
+        ]
+      }
+    },
+    "B": {
+      "held": 2,
+      "train": [
+        1,
+        3
+      ],
+      "selected": {
+        "R": 1.2,
+        "contact": 0,
+        "coef": [
+          3.17259453721401
+        ]
+      },
+      "reference": {
+        "R": 1.5,
+        "contact": 0,
+        "coef": [
+          0.8814497585823304
+        ]
+      }
+    },
+    "C": {
+      "held": 1,
+      "train": [
+        2,
+        3
+      ],
+      "selected": {
+        "R": 1.2,
+        "contact": 0,
+        "coef": [
+          3.265606666631372
+        ]
+      },
+      "reference": {
+        "R": 1.5,
+        "contact": 0,
+        "coef": [
+          0.9206310279427348
+        ]
+      }
+    },
+    "pooled": {
+      "held": 0,
+      "train": [
+        1,
+        2,
+        3
+      ],
+      "selected": {
+        "R": 1.2,
+        "contact": 0,
+        "coef": [
+          3.152461695236405
+        ]
+      },
+      "reference": {
+        "R": 1.5,
+        "contact": 0,
+        "coef": [
+          0.8757736546703938
+        ]
+      }
+    }
+  },
+  "input_sha256": {
+    "small.csv": "eeaa10a1e76bd649449b2fe4bcc7523d07b5ff2f02461fb2d903523d45355956",
+    "own_params.csv": "0954aea9baf052d6e0e74eab333f2a177ae84fa4863b2b96c1253039b86f83a0",
+    "grid.csv": "632fde317c8029523da2127d38848b5346bcd179b6aa1ec773927ae6504e213b",
+    "selection.csv": "089dc0ba2a0269c1af24e5ab02d160e435579e73fa37f057dadc61b310a4747d",
+    "empty.csv": "e23945a938faec870c7dfd520b9ad18105206a5f81c9623108fc1dc5437e7c19",
+    "epde/fronts.json": "28b7ee2ffe55dbac29ebcda027ec410fae62bee8a3892a50f796ed2ac5a019df",
+    "fits.csv": "4197aee2018e95c6b7b1f061073df6778378ef0430331beea533aa6e6124a53a"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "status":"diagnostic",
+  "training_N":[2,3,4,5],
+  "test_N":[10,20,30],
+  "folds":{"A":[[1,2],3],"B":[[1,3],2],"C":[[2,3],1]},
+  "input_frames":[-10,0],"target_frames":[1,11],
+  "contact_D":1.10,
+  "eligibility_D":1.50,
+  "grid_D":[1.15,1.20,1.25,1.30,1.35,1.40,1.45,1.50],
+  "family":"a*c*positive_part(R-r) with or without b*I(r<1.10), a>0, no global bias",
+  "selection":"Minimum pooled validation RMSE over events of the 3 small held series among models meeting both gates on pooled small data and the 10% gate on each training pair of series. Report unconstrained optimum too. If none eligible, freeze lowest validation error model as exploratory only. EPDE proposes structures in parallel, and the full 16-model grid prevents omission by seed. Do not select multiple radii.",
+  "stability":"For each included coefficient |event_fit/row_fit - 1| <= 0.10. Report pooled and per training fold.",
+  "control":"Primary pooled at_t on stationary points as in supplied regression, past-only geometry for all other agents. Use |row coefficient| and the maximum absolute bound of its two-sided 95% stage bootstrap CI < 1/4 of |corresponding row fit on real pairs| for each included coefficient. Also report by series, weighted by events, and past_clear.",
+  "transfer":"Use each fold's small training event coefficients on its unseen N=10,20,30 series with no adjustment. Reference 1.50D without contact, re-estimated on training events at the same lag. Primary own-motion calibration is within-series previous ID with >=100 free windows, only lower stages excluding reserved 6,8 and test 10,20,30, no use of current stage for fit. Additional strict 1-5 calibration subset. Unavailable focal estimates excluded, neighbours always retained.",
+  "scoring":"Off wall, single neighbour within 1.50D on fixed support, or summed vector on focal origins with >=2 neighbours inside 1.10D, additionally >=2 inside 1.50D. Equal weight per event, conditional percentile CIs. No refit on test."
+}

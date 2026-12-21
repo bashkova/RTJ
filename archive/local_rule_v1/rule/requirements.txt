@@ -1,0 +1,7 @@
+# The local spin experiment uses NumPy only.
+numpy>=1.24
+# Other baselines and summaries of the saved results.
+scipy>=1.10
+pandas>=2.0
+matplotlib>=3.8
+# For new EPDE searches see README.md (external research checkout).

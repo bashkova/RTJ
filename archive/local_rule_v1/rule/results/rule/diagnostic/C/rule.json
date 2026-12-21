@@ -1,0 +1,186 @@
+{
+  "fold": "C",
+  "train_series": [
+    2,
+    3
+  ],
+  "train_sizes": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "held_out": 1,
+  "status": "candidate",
+  "horizon_s": 0.2,
+  "cutoff_diameters": 1.5,
+  "units": {
+    "r": "diameters",
+    "closing": "cm/s",
+    "beta": "rad",
+    "omega": "rad/s"
+  },
+  "features": {
+    "gap": "max(0, cutoff_diameters - r)",
+    "gap2": "gap^2",
+    "closing_gap": "closing * gap",
+    "cos_beta": "cos(beta)",
+    "sin_beta": "sin(beta)",
+    "abs_omega": "abs(omega)",
+    "const": "1"
+  },
+  "groups": {
+    "1": {
+      "radial": {
+        "terms": [
+          "closing_gap"
+        ],
+        "coef": [
+          0.3998188363109149
+        ],
+        "ci": [
+          [
+            0.30461227921467293,
+            0.5029780004218787
+          ]
+        ],
+        "seeds": [
+          44
+        ],
+        "stable": false,
+        "rows": 7792,
+        "clusters": 161,
+        "encounters": 60,
+        "unit": "cm/s",
+        "merged": true,
+        "separate": {
+          "coef": [
+            0.4916156415144673
+          ],
+          "ci": [
+            [
+              0.33505611182909273,
+              0.6464869826580247
+            ]
+          ]
+        }
+      },
+      "tangential": {
+        "terms": [
+          "abs_omega"
+        ],
+        "coef": [
+          0.016264988253017386
+        ],
+        "ci": [
+          [
+            -0.005207148689893562,
+            0.03772176718915034
+          ]
+        ],
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "stable": true,
+        "rows": 7792,
+        "clusters": 161,
+        "encounters": 60,
+        "unit": "cm/s",
+        "merged": false
+      },
+      "spin": {
+        "terms": [
+          "sin_beta"
+        ],
+        "coef": [
+          0.06091102630186589
+        ],
+        "ci": [
+          [
+            -0.04540617557852655,
+            0.16506629249493837
+          ]
+        ],
+        "seeds": [
+          44
+        ],
+        "stable": false,
+        "rows": 7792,
+        "clusters": 161,
+        "encounters": 60,
+        "unit": "rad/s",
+        "merged": false
+      }
+    },
+    "-1": {
+      "radial": {
+        "terms": [
+          "closing_gap"
+        ],
+        "coef": [
+          0.3998188363109149
+        ],
+        "ci": [
+          [
+            0.30461227921467293,
+            0.5029780004218787
+          ]
+        ],
+        "seeds": [
+          42
+        ],
+        "stable": false,
+        "rows": 15077,
+        "clusters": 320,
+        "encounters": 126,
+        "unit": "cm/s",
+        "merged": true,
+        "separate": {
+          "coef": [
+            0.346572505957556
+          ],
+          "ci": [
+            [
+              0.2227101321150353,
+              0.4670440707475384
+            ]
+          ]
+        }
+      },
+      "tangential": {
+        "terms": [],
+        "coef": [],
+        "ci": [],
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "stable": true,
+        "rows": 15077,
+        "clusters": 320,
+        "encounters": 126,
+        "unit": "cm/s",
+        "merged": false
+      },
+      "spin": {
+        "terms": [],
+        "coef": [],
+        "ci": [],
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "stable": true,
+        "rows": 15077,
+        "clusters": 320,
+        "encounters": 126,
+        "unit": "rad/s",
+        "merged": false
+      }
+    }
+  }
+}

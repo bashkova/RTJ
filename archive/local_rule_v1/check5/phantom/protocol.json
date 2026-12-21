@@ -1,0 +1,17 @@
+{
+  "status": "exploratory follow-up, no acceptance",
+  "unit": "one directed response, weighted equally per retained real encounter",
+  "s": [1,2,3], "n": [2,3,4,5],
+  "bank": "4096 distinct stationary locations sampled without replacement from distinct valid in-arena centres in the two other series at the same N. No sign assigned.",
+  "seed": 16122026,
+  "bounds_D": [0.99,1.05,1.10],
+  "window_frames": [-10,10],
+  "clearance_D": 1.5,
+  "controls": "Every other robot stays at least 1.5D from both focal and stationary point at every recorded instant t-10 to t+10. The focal is exempt at the stationary point. Arena wall gap at t >=0.25D for focal.",
+  "primary": "Each uninterrupted passage below 1.10D has equal weight within series, stage, focal and distance bin, enforcing 0.99D at t. Average such control means with the weights of the corresponding real rows. Report support.",
+  "sensitivity": ["first 1024 points", "no centre overlap with focal over whole 21-frame window", "also match sign of focal approach at origin", "raw and residual at local distance minima (illustration only)"],
+  "cohorts": ["all: 33 direct + 8 same-ID earlier stages + 1 same-ID 84-window fit", "direct: omit nine fallback focal records; all robots still affect eligibility"],
+  "criterion": "one-sided 95% upper limit of signed control mean < 0.25 times positive observed real mean; also assess 95% upper limit of paired contrast C-0.25R and negative bias",
+  "uncertainty": "whole-stage bootstrap resampling N stages within each series, 10000 replicates conditional on these three series and fixed calibrations. Additionally show each series separately and leave-one-series-out. No inference from number of points.",
+  "goal": "diagnostic radial only, no use of controls to select or refit pair rule"
+}

@@ -1,0 +1,6 @@
+source,bytes,sha256,reference
+Experiment_1.zip,13014177,e879c09958e81767aab21c44bb45da545c93d0f27ec1e8be17577ef1b6c78eba,https://raw.githubusercontent.com/ITMO-NSS-team/EPDE/1e4e6a7744ed1882c4f0c1fe3ea3f7fbfb5951da/projects/robot/Experiment_1.zip
+Experiment_2.zip,13577363,8143b4426e5515ec5debaac8c43b3f3805554300abfbcd0c1d15c7033d7ddcc6,https://raw.githubusercontent.com/ITMO-NSS-team/EPDE/1e4e6a7744ed1882c4f0c1fe3ea3f7fbfb5951da/projects/robot/Experiment_2.zip
+Experiment_3.zip,14179730,0dd168d128f6232d3d1b04e6edb68dee7adf3a628f59250f5c8086d17a9f2926,https://raw.githubusercontent.com/ITMO-NSS-team/EPDE/1e4e6a7744ed1882c4f0c1fe3ea3f7fbfb5951da/projects/robot/Experiment_3.zip
+RTJ_radial/cutoff/out/small.csv,7170607,eeaa10a1e76bd649449b2fe4bcc7523d07b5ff2f02461fb2d903523d45355956,./restore_small.py
+RTJ_radial/cutoff/out/original/small.csv,7175188,f7c123e68280454c13c3caa685637f629c7cc2a52098a1889df84eaa2d49ceca,./restore_small.py
