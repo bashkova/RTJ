@@ -57,7 +57,10 @@ def _moments(z, good, links):
         tangent += weight/2 * np.einsum("ti,tim->tm", vphi*links, cx)
         radial += weight/2 * np.einsum("ti,tim->tm", 5*dx*links, sx)
         density += weight/2 * np.einsum("ti,tim->tm", links, cx)
-    return dict(sample=sample, cert=cert, radial=radial, tangent=tangent, density=density)
+    mid = np.sin((rad[:-1] + dx/2)[..., None] * W)
+    midpoint = np.einsum("ti,tim->tm", 5*dx*links, mid)
+    return dict(sample=sample, cert=cert, radial=radial, tangent=tangent, density=density,
+                midpoint=midpoint)
 
 
 def _calculate(m):
@@ -67,7 +70,13 @@ def _calculate(m):
     along = _smooth(m["tangent"], "even") @ COS
     matched = _smooth(m["density"], "even")
     derivative = (flux * W) @ COS
+    dt_raw = m["cert"] @ COS
+    all_raw = np.diff(m["sample"], axis=0) @ COS * 5
+    mid_raw = (m["midpoint"] * W) @ COS
     return dict(n=n, dt_cert=dt, phi=flux @ SIN, jphi=along, div=derivative,
+                dt_cert_raw=dt_raw, dt_all_raw=all_raw, source_raw=all_raw-dt_raw,
+                div_raw=(m["radial"] * W) @ COS, div_mid_raw=mid_raw,
+                div_mid=_smooth(mid_raw, "odd"),
                 dt_all=5*np.diff(n, axis=0), source=5*np.diff(n, axis=0) - dt,
                 residual=dt + derivative,
                 n_link=matched @ COS, dn=-(matched * W) @ SIN,
