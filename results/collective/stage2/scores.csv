@@ -1,0 +1,13 @@
+fold,held_series,flux,model,rmse,status
+A,3,J_R,EPDE,,blocked_by_K2
+A,3,J_R,baseline,,blocked_by_K2
+A,3,sign_J_phi,EPDE,,blocked_by_K2
+A,3,sign_J_phi,baseline,,blocked_by_K2
+B,2,J_R,EPDE,,blocked_by_K2
+B,2,J_R,baseline,,blocked_by_K2
+B,2,sign_J_phi,EPDE,,blocked_by_K2
+B,2,sign_J_phi,baseline,,blocked_by_K2
+C,1,J_R,EPDE,,blocked_by_K2
+C,1,J_R,baseline,,blocked_by_K2
+C,1,sign_J_phi,EPDE,,blocked_by_K2
+C,1,sign_J_phi,baseline,,blocked_by_K2

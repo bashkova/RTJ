@@ -1,0 +1,14 @@
+{
+  "status": "blocked_by_K2",
+  "fitted": false,
+  "reason": "All 45 recordings must pass for both signs.",
+  "passed_signs": 1,
+  "tested_signs": 90,
+  "passed_recordings": 0,
+  "tested_recordings": 45,
+  "K3": "not_evaluated",
+  "K4": "not_evaluated",
+  "external_evaluated": false,
+  "protocol_sha256": "54c6820d4be0f7e0db1adb5d4ff404e4d7945ae0af7b326b00a882b1089ed4ec",
+  "candidates": []
+}
