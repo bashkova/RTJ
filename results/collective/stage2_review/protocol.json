@@ -1,0 +1,33 @@
+{
+  "version": "2.1",
+  "stage": 2,
+  "base": "bb6220ae3678cd556ea7788e02a7997dbaf8a2b2",
+  "status": "Amendment after internal v2 acceptance with comments. Internal checks are post hoc. The fixed two-term model and trend were suggested after inspecting N=16..30, including the reviewer's CSVs. The inverse-N form is chosen here, before opening either external recording or its results. No selection among forms on external data. The original EPDE result, protocol and K4 failure stand.",
+  "inputs": {
+    "internal": "The original 45 stage-2 v2 particle fields. Retain all stages. Training and validation at N=16..30 only, equal weight to each recording and to signs, times and radial nodes within it. A holds out series 3, B series 2, C series 1. No N=40 calibration of closure parameters.",
+    "v2_sha256": "25493f7d7baa7a6f6760146a19290c7f2eec5c73f7930995b8cc6eb988b52b1f",
+    "equations_sha256": "cf271f5a42231879454b1475866e167c2bc54122bd1ee4d6a59aa64bec0c2231",
+    "external": "One locked evaluation of each of the two PWM20 N40 recordings. Git blob identities from tree metadata below. Use tracks.external and sample from v2: 25 Hz, first 50 s only to estimate camera envelope, existing 18 cm and 0.5 cm tracking limits, 0.2 s steps. Radii L=17.565 and 18.065 cm. Same 1 cm radial grid clipped at L, observed radius and gap for each arena. Analytic reflected kernels with sigma=1 cm, temporal sigma=1 s, two-node path quadrature, certified links and separate source. Report Q_cert <=0.10 per spin and Q_all. Any Q_cert failure precludes confirmation in that arena. No externally tuned masks, signs, coefficients, windows or thresholds.",
+    "git_blobs": {
+      "D40": "53ce742e2c322346fef6c3db8cc38c895270efc8",
+      "D41": "d8d149918687fd5f0c8889c21cc13ac894dd5691"
+    }
+  },
+  "models": {
+    "definition": "T=s Jphi, g=partial_R n_link, z=n_link W where W=1[L-R < 0.25*4.87 cm]. Regress with no intercept for T, common slope for cw and ccw after mirroring. Target and inputs at the same smoothed times. This estimates currents, not future trajectories.",
+    "primary": "T=[k23 + b*(23/N-1)]*g + w*z. N=23 is the training midpoint. Fit three coefficients by OLS using whole-stage moments. This form has a finite asymptote, permits a constant and does not enforce a sign or clip extrapolation. For N=40 test k40=k23-0.425*b and w. A single size cannot identify k23 and b separately.",
+    "comparators": "Zero, frozen v2 EPDE per fold, constant k*g+w*z, and a time-mean T profile per spin at each radial node. For each held size, average the two training-stage profiles at that N, never use a held-out mean to predict it. For external data carry the last observed training profile (N=30) to equal wall gaps by linear interpolation with constant endpoints. Report also the N=30 profile scaled by 40/30. The mean profile of the evaluation recording is an energy decomposition only. Compare azimuthal RMSE vs zero and against the unscaled training profile for all models.",
+    "uncertainty": "Freeze all three fold fits, held-out errors, field settings and coefficient limits in Git before opening external data. For each fold draw 1000 stratified bootstraps of 15 whole stages with replacement from each of its two training series, RNG 63000+held, and refit. Use pointwise 2.5/97.5 percentiles for k40 and w as the training intervals. Also give 1000 circular moving block bootstrap intervals of length 25 links (5 s) per recording, independently within each training or test record, preserving time alignment across both signs and radii. Use seeds 64000+100*series+N for internal stages and 65000+diameter for external stages. Test intervals condition on frozen fits. Intervals describe these recordings, not a population of new series."
+  },
+  "tests": {
+    "primary": "Separate fixed-model external K3 test. For each A/B/C fit and each of D40 and D41 require (i) K2 for both spins, (ii) an independent two-column OLS estimate of k40 and w in the external recording inside BOTH corresponding training intervals (inclusive), and (iii) the frozen inverse-N model's absolute azimuthal RMSE in robots/s no larger than its RMSE on the 15 held-out recordings in that fold, sqrt(mean stage MSE). Use point estimates, no slack. All six comparisons must pass. External estimates are diagnostics, never fed back into predictions. Show relative errors as secondary context only.",
+    "original": "Report the original v2 EPDE joint and component-specific RMSE separately using the three frozen v2 fits, including transformed area diffusion D*(n/R-g), zero for azimuth. Joint=sqrt((MSE_R+MSE_T)/2). Original K3 requires lower joint RMSE for each fold on the internal test and on both external recordings. Do not equate it with confirmation of the new two-term model. K4 remains failed.",
+    "other": "In this same external pass also evaluate v1 stage 1 order parameters with stage1.measure, no new control selection and no 40-robot angular null. Retain P4.share_ge3 and wall Jphi profiles by spin for stage 3. Two-dimensional secondary descriptive fields on the 2 cm lattice in the accessible disk, equal 4 cm2 quadrature weights, normalized 4.87 cm Gaussian per robot, two chord nodes for velocity fluxes, 1 s even temporal smoothing. No 2D inference. Raw trajectories and dense NPZ files stay out of public commits."
+  },
+  "internal_diagnostics": {
+    "replication": "Recreate fixed models and means vs fluctuations following the review, including the review's pooled grid-point weighting for comparability. Distinguish from the equal-record primary protocol.",
+    "self_and_pairs": "Within each sign decompose squared current and the coefficients of the constant two-term model. Use X_i=(g_i,z_i) and T_i per ID with the v2 mask and smoothing. Split X'T into same-ID and ordered distinct-ID terms, multiply both by the same full inverse X'X. Also remove each particle's mean profile before summation. Include 1000 stage resamples per series. Linear T is a sum, with no identifiable pair current without a model of motion in isolation. Same-ID terms can contain interaction effects.",
+    "bandwidth": "Compare 1, 2.5 and 5 cm with reflected images from -2 through 2, keeping all other smoothing and sampling fixed. Estimate signed and nonnegative areal and line D coefficients against zero, k and w for the constant two-term model, both full and time-centred. Descriptive only, no selection of bandwidth."
+  },
+  "stage3": "Future agent targets are the whole P4.share_ge3 curve versus N and the time-mean azimuthal wall profile by chirality, pointwise 5th to 95th percentiles over realizations. No 7-robot threshold, no substitution of P7. This addendum does not fit an agent model."
+}
