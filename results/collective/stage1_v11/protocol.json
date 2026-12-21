@@ -1,0 +1,37 @@
+{
+  "stage": 1,
+  "version": "1.1",
+  "status": "POST HOC. Set after viewing stage 1 v1, the review and its four example sizes. No new target selection. Keep the report, protocol and results of v1 unchanged.",
+  "base_v1": "617c72a6814ad3a7e3ccd45be24c6c4bb620f025",
+  "base_protocol_sha256": "6c2d93f70288e5bc7755908fdd03ac2240f86afa4da5b1d1cc9e5c4881852e11",
+  "frozen_stage3_target": ["P4.share_ge3"],
+  "scope": "All 90 internal whole recordings at PWM20, N=1..30. v1 inputs, calibration, grid, filtering and units. Do not access N=40. P6-P9 and P11-P14 have no comparable static null. P7 informs stage 2 only.",
+  "statistics": {
+    "geometry": "P1 g(r) and P2 profile in the original bins, P2 mean radius, P3, both P4 statistics and P10. Pool numerators and denominators before division. P1 peak height and location from the pooled expected g in the first shell, never the mean of individual frame maxima. Same 10^6-pair reference as v1, treated as fixed.",
+    "P5": "Compare the raw share of same-sign contacts with random label permutations and both geometric models. Also report the contrast subtracting the exact expectation under label permutation, sum_s n_s(n_s-1) / (N(N-1)), from observed and null. This removes finite permutation centering noise from v1. Ratios only on uncentered shares.",
+    "observation_intervals": "v1 time grid, circular moving blocks of 25 anchors (5 s), 1000 replicates, v1 seeds shared across robots, 2.5/97.5 percentiles over finite draws. Recalculate on matched support without removing time slots.",
+    "rng": "NumPy default_rng. sid = 100*series + N. Independent seeds by model.",
+    "missing": "Undefined estimates or intervals are blank. Denominator zero or no valid observations never implies zero effect."
+  },
+  "models": {
+    "rsa": {
+      "layouts": 10000,
+      "seed": "110000 + k",
+      "algorithm": "v1 sequential random adsorption with 16384 probes per disk and 20000 attempts for 10000 successful independent layouts per valid robot count k. Share the ensemble across recordings. Mix the k-strata according to observed valid counts. For P5 average analytically over random labels among the k observed robots of each frame. Flag failure to reach quota."
+    },
+    "angles": {
+      "repeats_per_frame": 8,
+      "seed": "120000 + sid",
+      "radii": "Keep all v1 valid observed radii per frame in cm, including radii in (17.565,18] cm. Count out-of-arena values. Never clip, move radially, or use measured angles. P2 and P3 are fixed identities here.",
+      "algorithm": "All N, including N >= 25. Up to 32 independent attempts per start. Insert in increasing radius order, uniform on free angular arcs, random uniform if none. Relax overlaps by angular difference constraints, restart on failure. Eight conditional Gibbs sweeps in increasing radius order, uniform on free arcs. Fail if any pair has ri+rj < D or the attempt limit is exhausted. This finite procedure defines an algorithmic control, not exact uniform sampling over feasible joint angles.",
+      "support": "Report counts and fractions of failed starts, relaxation and final failures. Equal frame weighting before aggregation of counts, averaging only independent successful layouts within each frame. Need >=2 completed replicas per frame for MC uncertainty. If less, exclude that frame on both sides of this comparison, flag incomplete, retain original time anchors. Report additional P4.share_ge3 bounds on the full sample assigning 0 or all eligible robots to groups for lost frames. No claim of robustness on incomplete support."
+    },
+    "permutation": {
+      "draws": 10000,
+      "seed": "130000 + sid",
+      "algorithm": "P5 only. Preserve sign counts, permute robot identities once per draw across the entire recording, observed contacts fixed. Report MC expectation and uncertainty plus analytic benchmark."
+    }
+  },
+  "mc_uncertainty": "Pointwise normal 95% MC intervals for the estimated mean, not prediction intervals for a single layout. Independent RSA counts within k, independent restarts within each frame for angles, sample variance divided by repetitions. Sum variances using squared stratum weights. Delta method for same-sign share with numerator-denominator covariance. For P1 peak take maxima of lower/upper Bonferroni bands over the eight first-shell bins and range of possible winning bin centres. MC error excludes modelling bias, uncertainty of conditioned radii and temporal uncertainty. Zero estimated variance for rare unobserved events does not prove a structural zero.",
+  "decision": "Per series and N, compare observed 95% interval with the expected null (direction_mean) and require strict separation from its 95% MC interval for the conservative direction. Flag agreement only for the same nonzero direction across all three series on full support. Curves are exploratory. Ratio = observed divided by positive estimated null mean, blank for centered P5 or nonpositive denominator. Show P4.share_ge3 ratios by series and N for both models. Descriptive only, no multiplicity correction, no inferred onset or causal interpretation."
+}
