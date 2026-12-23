@@ -1,67 +1,54 @@
-# RTJ · Robot swarm dynamics
+# RTJ · Движение роя роботов
 
-RTJ studies how nearby robots and the arena wall affect motion. The recordings contain the position and heading of each robot. We use them to predict two quantities over 0.20 seconds, **the next translational velocity** and **the change in angular speed**.
+Можно ли по движению нескольких роботов предсказать, как собираются группы и как движется рой вдоль стенки? В трёх сериях роста мы сравнили собственное движение жёстких дисков (M0), добавление радиального отклика пары (M1) и дополнительный касательный отклик (M2).
 
-[Recordings and units](data/README.md) · [Results](results/README.md) · [Script migration](docs/MIGRATION.md) · [Method notes in Russian](docs/NOTES.ru.md)
+## Что показали три этапа
 
-## Which local rule transfers?
-
-A velocity model fitted to **16 robots** uses each neighbour’s direction and approach speed. We kept its coefficients fixed across two more experimental series and a separate recording of 40 robots. At 40 robots the neighbour terms reduced velocity RMSE from **3.191 to 2.880 cm/s**. The control used the same motion and wall features, with its own fitted coefficients.
-
-![Velocity error reductions across swarm sizes. At 40 robots the gain was 9.74% overall and 11.16% during close encounters.](results/local/drift_transfer/transfer.svg)
-
-The spin experiments gave a different result. At 30 robots, each robot had two test recordings. Neighbour terms reduced the EPDE spin error during close encounters for six robots in one test and four in the other. The two groups had no IDs in common. A separate search for one angular rule shared by all robots retained the robot’s own spin history and wall terms.
-
-| Question | Method and findings | Saved output |
-| --- | --- | --- |
-| How does approach speed affect motion? | [Shared velocity equation](docs/DRIFT_TRANSFER.md) | [Coefficients](results/local/drift_transfer/models.json) · [Errors](results/local/drift_transfer/scores.csv) |
-| Do contact terms predict changes in spin? | [Individual and shared spin models](docs/SPIN_TRANSFER.md) | [Per robot](results/local/spin_transfer/scores.csv) · [Shared](results/local/shared_spin/scores.csv) |
-| Can a pair predict a group of four? | [The six matched robots](docs/SMALL_SWARM.md) | [Equations](results/local/small/scores.csv) |
-| What changes with the arena diameter? | [Spin at 40 robots](docs/LOCAL_SPIN.md) | [PWM 10](results/local/local_spin_N40_PWM10_D40_to_D41.csv) · [PWM 20](results/local/local_spin_N40_PWM20_D40_to_D41.csv) |
-
-These are short-horizon predictions from measured trajectories. Testing a free-running swarm requires simulating trajectories and comparing their collective behaviour with the experimental recordings.
-
-## Run one experiment
-
-Use Python 3.10 or later from the repository root. The first example uses recordings included in the repository. It fits robot 45 on the 40 cm arena and tests it on the 41 cm arena at the same motor setting.
-
-```bash
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests
-python -m rtj.local.run_spin --train N40_PWM20_D40 --test N40_PWM20_D41 --robot 45 --out runs/id45.json
-```
-
-Use `--robot all` for one fit per common ID. For your own measurements, see the [NPZ format](docs/LOCAL_SPIN.md#notebook-input).
-
-## Reproduce the transfer experiments
-
-Download three verified archives, about 41 MB in total. The following commands fit the velocity model, the shared spin model and the individual spin baselines.
-
-```bash
-python -m rtj.io.sweeps
-python -m rtj.local.drift_transfer --out runs/drift
-python -m rtj.local.shared_spin --out runs/shared
-python -m rtj.local.spin_transfer --out runs/individual
-```
-
-To repeat the equation search, install the pinned [EPDE revision](requirements-epde.txt) with Git available. The [spin protocol](docs/SPIN_TRANSFER.md#reproduce) gives the environment and seeds for the published tables.
-
-```bash
-python -m pip install -r requirements-epde.txt
-python -m rtj.local.small --epde --out runs/small
-python -m rtj.local.spin_transfer --epde --workers 4 --out runs/epde
-```
-
-## Source map
-
-| Package | Contents |
+| Вопрос | Результат |
 | --- | --- |
-| [rtj/io](rtj/io/) | Tracking files, calibration and sweep archives |
-| [rtj/local](rtj/local/) | Contact geometry, angular response and translational velocity |
-| [rtj/epde](rtj/epde/) · [rtj/search](rtj/search/) | Equation discovery, subset selection and stochastic models |
-| [rtj/simulation](rtj/simulation/) · [rtj/fields](rtj/fields/) | Agent simulations, density and polarisation fields |
-| [rtj/reports](rtj/reports/) | Tables, figures and trajectory viewer |
+| Помогает ли парное правило? | При калибровке на N = 2–10 ошибка одного шага снижалась во всех трёх разбиениях. В полной симуляции доля наблюдений в прогнозных полосах [упала с 74,4–80,4% у M0 до 57,2–62,4% у M1](results/collective/stage3/k6.csv). |
+| Как образуются группы? | При N = 10–20 доля роботов в группах от трёх участников (P4) попала в полосу 5–95% в **31 из 33** записей у M0, в 8 у M1 и в 6 у M2. Диапазон выделен после просмотра. При [N = 40](results/collective/stage3/stage3.md) все модели завысили P4. |
+| Почему у заполненной стенки останавливается движение? | Ответа пока нет. При N = 40 и диаметре арены 40 см средняя скорость вдоль стенки по ходу вращения составила **0,064 см/с**. Медианы M0 составили 0,294–0,334 см/с. На арене 41 см вывод чувствителен к потерям трекинга. |
 
-New runs go under `runs/`. Some older programs write to [results](results/README.md) directly. Check their output paths before reproducing archived experiments.
+**Ограничения.** При N = 2 модель собственного движения не прошла четыре из 18 проверок. Выводы относятся к проверенным моделям. Единого порога появления групп и единого уравнения для потоков установить не удалось. Причина торможения и роль соседей разной хиральности остаются открытыми.
 
-[Licence](LICENSE.txt)
+[Индекс результатов](results/README.md) · [Решения по этапам](docs/reviews.md) · [ТЗ закрытого проекта](docs/specs/collective.md) · [ТЗ: контакт у стенки](docs/specs/contact.md) · [Уточнения от 23 декабря](docs/specs/contact-amendment.md)
+
+## Данные и воспроизведение
+
+[Траектории](data/README.md) содержат положения и ориентации роботов. Закрытый проект использует три серии роста N = 1–30 и две записи N = 40 при PWM 20. В разбиениях A/B/C отложены серии 3/2/1. Показатели стенки и контактов трёх записей роя PWM 10 зарезервированы для проверки после фиксации новых моделей.
+
+Быстрая проверка в чистом клоне на Linux с Python 3.12, Git и g++ с C++17. Два теста поискового движка требуют отдельной установки EPDE.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r envs/requirements-collective.txt
+python -m pytest -q -rs
+python tools/check_repo.py --compare-base
+```
+
+[Полная инструкция](docs/reproduce.md) описывает настройки, проверку таблиц и установку EPDE. Сначала выполните `python -m rtj.io.sweeps` для загрузки трёх ZIP с проверкой SHA-256. Новые результаты пишутся в `runs/`.
+
+| Этап | Команды из корня проекта |
+| --- | --- |
+| [1. Группы и геометрия](results/collective/stage1_v11/amendment.md) | `python -m rtj.collective.stage1`, затем `python -m rtj.collective.amendment --workers 1` |
+| [2. Поля](results/collective/stage2_review/review.md) | Для поиска в [среде с EPDE](envs/requirements-stage2-v2.txt) запустите `python -m rtj.collective.stage2_v2`. Проверка готовых моделей в базовой среде — `python -m rtj.collective.stage2_review`, затем та же команда с `--external-after-acceptance`. |
+| [3. Агенты](results/collective/stage3/stage3.md) | `python -m rtj.collective.stage3 --workers 1 --external --out runs/collective/stage3` |
+
+## Ранние одношаговые результаты
+
+[Прогноз скорости на 0,2 с](docs/DRIFT_TRANSFER.md) при N = 40 снизил RMSE с 3,191 до 2,880 см/с. Каждый шаг начинался с измеренного положения. В самостоятельной симуляции ошибки накапливаются, поэтому перенос на коллективную динамику проверяли отдельно.
+
+## Код и ветки
+
+[rtj/io](rtj/io/) читает данные. [rtj/collective](rtj/collective/) содержит три принятых этапа. [rtj/local](rtj/local/), [rtj/epde](rtj/epde/) и [rtj/search](rtj/search/) содержат ранние модели. [envs](envs/) хранит закреплённые версии. Старый путь `requirements-collective.txt` оставлен как символическая ссылка для отчётов.
+
+| Ветка | Назначение |
+| --- | --- |
+| `main` · `collective` · `cleanup` | Основная версия, история трёх принятых этапов и подготовка репозитория к новому исследованию. |
+| `closed-swarm` | Ранние симуляции по парам и тройкам. Их заменили проверки по протоколам коллективного проекта. |
+| `local-spin-law` | Ранний анализ вращения отдельных роботов. Его продолжение уже есть в основной версии. |
+| `refactor/project-layout` | Промежуточный вариант структуры каталогов. Текущая структура развивалась отдельно. |
+| `small-swarm-epde` | Поиск уравнений для двух и четырёх роботов. Итоги включены в [ранние опыты](docs/SMALL_SWARM.md). |
+| `archive/local-rule-v1` | Отдельный архив проверок 1–7 с прежней калибровкой. Сохранён для воспроизведения ранней методики. |

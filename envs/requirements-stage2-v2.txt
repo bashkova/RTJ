@@ -1,5 +1,5 @@
 # Reference environment: CPython 3.12.16 on Linux (x86_64), CPU only.
-# Install with python -m pip install -r requirements-stage2-v2.txt
+# Install with python -m pip install -r envs/requirements-stage2-v2.txt
 --extra-index-url https://download.pytorch.org/whl/cpu
 numpy==2.3.5
 scipy==1.17.0

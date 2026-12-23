@@ -1,3 +1,5 @@
+> **Архив.** Эта заметка относится к ранней версии проекта. [Итоги](../README.md) и [команды воспроизведения](reproduce.md) обновлены после приёмки трёх этапов.
+
 # Migrating scripts and notebooks to the rtj package
 
 Run commands from the repository root with `python -m` and the module name in the tables below. Keep the original arguments. For example, replace `python swarm_spin_epde.py --summary` with

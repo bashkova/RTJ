@@ -1,26 +1,42 @@
-# Saved results
+# Индекс результатов RTJ
 
-The [local](local/) directory contains the tables used in the main report. In each comparison, gain is the percentage reduction in RMSE relative to the stated control. Positive values favour the model with the added terms. Empty scores indicate a missing regime or an undefined comparison.
+Для проверки выводов о рое начните с [группирования](collective/stage1_v11/amendment.md), [проверки полей на двух аренах](collective/stage2_review/review.md) и [сравнения моделей агентов](collective/stage3/stage3.md). В таблице приведены решения по этапам, включая решения после публикации исходных отчётов. Для вложенных папок указан вердикт по соответствующему этапу. Принятый отчёт может содержать отрицательный результат.
 
-| Experiment | Files | Unit of comparison |
-| --- | --- | --- |
-| [Translational velocity](../docs/DRIFT_TRANSFER.md) | [Main test](local/drift_transfer/scores.csv) · [One-frame gap](local/drift_transfer/scores_gap.csv) · [Models](local/drift_transfer/models.json) | One stage and one motion regime, cm/s |
-| [Spin by robot](../docs/SPIN_TRANSFER.md) | [Summary](local/spin_transfer/summary.csv) · [Errors](local/spin_transfer/scores.csv) · [Laws](local/spin_transfer/laws.json) | One matched ID per train/test pair, rad/s |
-| [Shared angular response](../docs/SPIN_TRANSFER.md#one-equation-for-all-robots) | [Scores](local/shared_spin/scores.csv) · [Candidates](local/shared_spin/models.json) | One stage and one motion regime, rad/s |
-| [Two and four robots](../docs/SMALL_SWARM.md) | [Summary](local/small/summary.json) · [Errors](local/small/scores.csv) · [Candidates](local/small/scores.json) | One matched ID per test, rad/s |
+## Коллективная динамика
 
-## Earlier experiments
+| Папка | Содержание | Статус | Вердикт рецензии |
+| --- | --- | --- | --- |
+| [results](./) | Указатель по всем расчётам | Индекс | Отдельной рецензии нет |
+| [collective](collective/) | Протоколы, отчёты и таблицы трёх этапов | Проект закрыт | Все три этапа приняты |
+| [collective/stage1](collective/stage1/) | [Наблюдения](collective/stage1/stage1.md) по трём сериям, параметры P1–P14, исходные сравнения | Наблюдения сохранены. Сравнение со случайной укладкой заменено в v1.1 | Принято с замечаниями |
+| [collective/stage1/figures](collective/stage1/figures/) | Профили, кривые по N, интервалы | Рисунки v1. Для сравнения с нулевыми моделями см. v1.1 | Принято с замечаниями |
+| [collective/stage1_v11](collective/stage1_v11/) | [Поправка](collective/stage1_v11/amendment.md) и [отношение P4 к среднему двух нулевых моделей](collective/stage1_v11/p4_ratios.png) | Итог этапа 1 вместе с наблюдениями v1 | Принято. Порог при N = 7 снят |
+| [collective/stage2](collective/stage2/) | [Первая сборка полей](collective/stage2/stage2.md). Поиск уравнений остановлен после проверки непрерывности | Заменена в stage2_v2 | Возвращено на доработку метода |
+| [collective/stage2/figures](collective/stage2/figures/) | Невязка и скорости у стенки в первой версии | Заменена в stage2_v2/figures | Возвращено на доработку |
+| [collective/stage2_v2](collective/stage2_v2/) | [Поля из ядер частиц](collective/stage2_v2/stage2.md), проверка непрерывности и уравнения EPDE | Итог внутренней проверки. Сравнения дополнены в stage2_review | Принято с замечаниями. К2 выполнен, К4 не выполнен |
+| [collective/stage2_v2/figures](collective/stage2_v2/figures/) | Баланс, прогноз потоков, движение у стенки | Итог внутренней проверки | Принято с замечаниями |
+| [collective/stage2_review](collective/stage2_review/) | [Итоговый отчёт](collective/stage2_review/review.md), средний профиль, вклад отдельных роботов, ширина ядра, зафиксированные модели | Итог этапа 2 вместе с v2 | Принято с отрицательным результатом. К3 и К4 не выполнены |
+| [collective/stage2_review/external](collective/stage2_review/external/) | [Внешняя проверка](collective/stage2_review/external/criteria.csv) на двух записях N = 40 при PWM 20 | Итог внешней проверки | Принято. Перенос не подтверждён |
+| [collective/stage2_review/external/stage1](collective/stage2_review/external/stage1/) | Показатели по методике этапа 1 для тех же двух записей | Итоговые наблюдения N = 40 | Принято в составе этапа 2 |
+| [collective/stage2_review/figures](collective/stage2_review/figures/) | Чувствительность к сглаживанию, парные вклады, внешний тест и наблюдения | Итоговые рисунки этапа 2 | Принято |
+| [collective/stage3](collective/stage3/) | [Симуляции M0, M1, M2](collective/stage3/stage3.md), калибровка, покрытие наблюдений и влияние потерь трекинга | Итог этапа 3 | Принято. К5 и К6 не выполнены, выводы о переносе условны |
+| [collective/stage3/figures](collective/stage3/figures/) | [Группирование](collective/stage3/figures/p4.png), [скорость вдоль стенки](collective/stage3/figures/wall_occupancy.png), трекинг и проверка при N = 40 | Итоговые рисунки этапа 3 | Принято |
 
-[Search](search/) contains subset and stochastic fits. [EPDE](epde/) holds older equation searches whose original dependency revision is unknown. [Simulation](simulation/) holds trajectory and contact comparisons. [Fields](fields/) contains stage-level runs under [runs](fields/runs/) and combinations under [combos](fields/combos/). [Viz](viz/) contains trajectory arrays for the viewer. The [path definitions](../rtj/paths.py) resolve these directories relative to the checkout.
+## Ранние расчёты
 
-Read the saved results without installing EPDE.
+Эти эксперименты предшествуют трём этапам. В одношаговых сравнениях выигрыш измеряет снижение ошибки относительно указанного в опыте контроля. Для проверки переноса на длительную динамику см. этап 3. Архив содержит и результаты по PWM 10. До заморозки моделей нового проекта не используйте их для анализа контактов и движения у стенки.
 
-```bash
-python -m rtj.search.per_robot --summary
-python -m rtj.epde.spin --summary
-python -m rtj.epde.per_robot --summary
-python -m rtj.reports.scoreboard
-python -m rtj.reports.viewer --out runs/swarm.html
-```
-
-Open `runs/swarm.html` in a browser with network access for Chart.js. To regenerate the velocity figure from its CSV tables, install Matplotlib and run `python -m rtj.reports.transfer --out runs/transfer.svg`.
+| Папка | Содержание | Статус | Вердикт рецензии |
+| --- | --- | --- | --- |
+| [local](local/) | [Локальные законы движения](../docs/LOCAL_SPIN.md), сравнения между записями | Ранняя разведка | Вне приёмки трёх этапов |
+| [local/drift_transfer](local/drift_transfer/) | [Поступательная скорость](../docs/DRIFT_TRANSFER.md), [ошибки](local/drift_transfer/scores.csv) и [проверка с пропуском кадра](local/drift_transfer/scores_gap.csv) | Ранняя разведка | Вне приёмки |
+| [local/spin_transfer](local/spin_transfer/) | [Вращение отдельных роботов](../docs/SPIN_TRANSFER.md), [сводка по ID](local/spin_transfer/summary.csv) | Ранняя разведка | Вне приёмки |
+| [local/shared_spin](local/shared_spin/) | [Общее уравнение вращения](local/shared_spin/models.json) и [ошибки по режимам](local/shared_spin/scores.csv) | Ранняя разведка | Вне приёмки |
+| [local/small](local/small/) | [Малые группы](../docs/SMALL_SWARM.md), [сводка по двум и четырём роботам](local/small/summary.json) | Ранняя разведка | Вне приёмки |
+| [epde](epde/) | Формулы EPDE по записям и по роботам | Ранняя разведка | Вне приёмки |
+| [fields](fields/) | Сводки по полям и их симуляциям | Ранняя разведка | Вне приёмки |
+| [fields/combos](fields/combos/) | Части перебора комбинаций параметров полей | Ранняя разведка | Вне приёмки |
+| [fields/runs](fields/runs/) | Прогоны моделей полей по записям | Ранняя разведка | Вне приёмки |
+| [search](search/) | Поиск наборов слагаемых для движения и вращения | Ранняя разведка | Вне приёмки |
+| [simulation](simulation/) | Варианты симуляций с контактом, шумом и вращением | Ранняя разведка | Вне приёмки |
+| [viz](viz/) | Массивы NPZ для визуализации траекторий | Ранняя разведка | Вне приёмки |
