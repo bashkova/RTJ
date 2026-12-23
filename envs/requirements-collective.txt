@@ -1,0 +1,9 @@
+# Python == 3.12.16 (see envs/.python-version-collective).
+# EPDE source revision for the input data and subsequent equation search:
+# epde @ git+https://github.com/ITMO-NSS-team/EPDE.git@1e4e6a7744ed1882c4f0c1fe3ea3f7fbfb5951da
+# Stage 1 contains no EPDE search. Do not install its optional ML stack here.
+numpy==2.3.5
+scipy==1.17.0
+matplotlib==3.10.8
+pandas==2.2.3
+pytest==8.4.2

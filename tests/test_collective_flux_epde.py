@@ -1,4 +1,6 @@
 """Numerical properties of the fixed-target EPDE adapter."""
+from importlib.util import find_spec
+
 import numpy as np
 import pytest
 
@@ -22,6 +24,7 @@ def test_no_holdout_in_search_matrix():
         search(np.zeros((45, 44, 44)), 42)
 
 
+@pytest.mark.skipif(find_spec("epde") is None, reason="optional pinned EPDE optimizer")
 def test_pinned_engine_keeps_objective_ties_and_repeats_exactly():
     # Two distinct library columns are identical to the target. Both exact
     # one-term fits must survive, independent of tournament randomness.

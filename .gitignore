@@ -16,3 +16,5 @@ dist/
 /results/viz/swarm_viz.html
 /runs/
 /data/sweeps/*.zip
+/Experiment_*.zip
+/data/Experiment_*.zip
