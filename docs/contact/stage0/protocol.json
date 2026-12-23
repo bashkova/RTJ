@@ -1,0 +1,23 @@
+{
+  "stage": 0,
+  "name": "cleanup",
+  "date": "2026-12-22",
+  "spec_sha256": "16fc91cc5e19c46f2678e4fbb924635da06a9e5cfc5ccccb52db43c3e4d34de0",
+  "base": "7d238edb45e7c5adfdf6c41d373353646d3872e7",
+  "initial_main": "ff24704afaf79f0a332752fb462378d9f5deec62",
+  "protected_roots": ["data", "results"],
+  "allowed_additions": ["results/README.md"],
+  "expected_original_files": 306,
+  "hash": "SHA-256",
+  "max_changed_or_missing_files": 0,
+  "max_broken_relative_links": 0,
+  "max_unindexed_result_directories": 0,
+  "max_failed_tests": 0,
+  "tests": "python -m pytest -q",
+  "ci": "pull_request",
+  "epde_required": false,
+  "experimental_records_analyzed": 0,
+  "branch_pruning_requires_merged_tips": ["collective-stage1", "collective-stage2", "collective-stage3"],
+  "merge_method": "merge",
+  "next_stage_requires_review": true
+}
