@@ -1,0 +1,2 @@
+param,subgroup,rho_1,rho_2,rho_3,same_trend,first_N,last_N,abs_median_change,max_endpoint_range,has_null,matching_N,candidate,K1
+P4,share_ge3,0.976407842118,0.987981402134,0.985078561787,True,1,30,0.449154589372,0.144653052262,True,7,True,True

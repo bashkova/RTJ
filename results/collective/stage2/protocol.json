@@ -1,0 +1,39 @@
+{
+  "stage": 2,
+  "version": "1.0",
+  "scope": "Internal only. Registered before computing the stage 2 fields or scores. Stage 1 has been accepted with comments. Its P7 by sign, its other summaries and the reviewer examples were already known. Primary field candidate is signed azimuthal wall flow. Do not select or tune equations from this descriptive information.",
+  "inputs": {
+    "source": "stage 1 at 617c72a6814ad3a7e3ccd45be24c6c4bb620f025, pinned archives, tracking filters, spins and fixed historical camera calibration unchanged. That camera calibration previously used high-N data; no calibration or dynamics fit to the held-out series here.",
+    "internal": "PWM20 D40 Experiment 1,2,3. Whole records N=16..30, no time split. 50 Hz, remove 2 s, use 0.2 s grid. Spin from own stage. Links require both endpoints and every intermediate native sample to be valid.",
+    "descriptive_only": "N=1..15 only for P7 context. Never in training, scores, K2 or selection.",
+    "external": "Stage 2 N40 PWM20 D40 and D41 only after internal acceptance, once with frozen settings. No N40 reads by this command. Exclude first 50 s for calibration and apply same definitions at 25 Hz with 5-frame links. Secondary external 2D fields at spacing 2 cm and Gaussian sigma=4.87 cm are descriptive only.",
+    "folds_held_out": {"A": 3, "B": 2, "C": 1}
+  },
+  "fields": {
+    "axes": "Spin -1 cw then +1 ccw. Time then radius. Annuli of 1 cm, final bin truncated at L=17.565 cm (external L=arena radius minus 2.435). Bin by radius, area pi times difference of squared edges. Valid centres beyond L to 18 cm folded into last annulus and counted. No extra N normalisation.",
+    "rho": "Number of valid centres of this spin per annulus divided by its area at sample times, robot/cm^2.",
+    "J": "Sum of certified chord velocities (p_next - p)/0.2 projected onto radial and positive CCW tangent at vector midpoint, binned there, divided by annular area. Zero projection at origin. Time t+0.1 s, robot/(cm s). Unsigned by spin until regression. Keep raw and smoothed fields.",
+    "smoothing": "Separable Gaussians. Radial sigma 1 cm, actual bin midpoints, reflected even for density and azimuthal current, odd for radial current at both ends. Symmetric diagonal scaling of even kernel to preserve mass under area weights, same factors for odd. Time sigma 1 s, radius 20 grid steps, symmetric extension about sample endpoints for density and J_phi, antisymmetric for J_R. No trimming or interpolation of lost tracks.",
+    "balance": "Time difference of smoothed rho over a single link, divergence by net outward 2*pi*r*J_R through the annular faces over area. Linear interpolation onto interior faces, zero boundary flux. Residual = dt_rho + div. Never derive the measured current by solving for it from dt_rho."
+  },
+  "K2": {
+    "ratio": "mean(residual^2)/population_variance(dt_rho), all links and annuli with equal weights, computed separately for each sign in each record. Undefined or nonfinite is a failure. Also report variance-only and area-weighted sensitivity, neither replaces the gate.",
+    "gate": "Both signs must be <=0.10 on every one of 45 records. If any fail, stop before EPDE or model fitting, K3 and K4 unassessed. Store machine-readable blocked status, no invented scores, candidates, or coefficients.",
+    "diagnostics": "Report interior (omit central and final ring), residual energy per ring, and RMS by sign. Independently count net certified face crossings / s. Verify raw balance including the unlinked tracking source. Smooth the exact divergence and source with the density spatial operator and the corresponding odd link-time convolution. Decompose residual into source and velocity-discretisation mismatch including their cross term. Bookkeeping equality is a diagnostic only, never a replacement field or acceptance metric."
+  },
+  "P7": {
+    "measure": "Reproduce stage 1 endpoint azimuthal velocity among certified links with endpoint gap <0.25D, per spin and stage. Report all, isolated (all other centres valid and >=1.5D at both endpoints, vacuous for N=1) and near (all valid and at least one closer at either end), paired near minus isolated with the same bootstrap. Positive = CCW. These conditional means in cm/s differ from J_phi per area. Missing or sparse strata reported, no causal interpretation. Also report J_phi(r) by spin across the 45 stages.",
+    "status": "Descriptive. No additional target for stage 3 and no extrapolation from sparse single-robot wall exposure."
+  },
+  "uncertainty": "Per series, pointwise 2.5/97.5 percentiles from 1000 circular moving block bootstrap draws of 25 anchors (5 s), shared by signs and bins. Bootstrap already computed contributions, no artificial differences across block joins. K2 and J_phi profiles use links seed 20262000+100*series+N. P7 uses v1 anchor grid and seed 20261221+100*series+N. Report denominator and finite draws for sparse wall strata.",
+  "conditional_search": {
+    "only_if_K2": true,
+    "EPDE": "1e4e6a7744ed1882c4f0c1fe3ea3f7fbfb5951da",
+    "engine": "NSGA-II, plain strong form with fixed measured target, no solver. Separate trajectories by whole training stage, stack spins with own/other labels. Population 12 requested, neighbors 3, 5 epochs. Seeds 42,43,44. NumPy/Python/Torch CPU deterministic seed per run. PYTHONHASHSEED=0, one BLAS thread.",
+    "library": "Separate J_R and sign*J_phi regressions. Factors: own and other rho at link time (mean endpoints), dR and dRR of each (numpy gradient twice on r with edge_order=2), R, wall gap <0.25D. One or two factors (probabilities 0.7/0.3); at most six RHS terms, no intercept. Drop duplicates, no target on RHS. Use first fronts of all three seeds. Least squares refit in physical units.",
+    "selection": "Per flux, leave out one of 30 training stages in turn. Minimize square root of mean stage MSE across validation folds, shortest within 1% of optimum, break ties by error then lexicographic sorted terms. Refit on 30 stages. Report block percentile intervals refitting fixed support within each training stage, 1000 draws, seed 27000+held-out series.",
+    "baseline": "J_R=-D*dR(rho_own) constrained D>=0 by pooled training least squares, J_phi=0. Same rows, equal weight per stage then sign, time, annulus.",
+    "K3": "Joint RMSE across both fluxes with equal MSE weights (also separate RMSE). Strict lower joint RMSE than baseline for each A/B/C internal holdout and both external records separately. External comparisons per fold, no retraining.",
+    "K4": "For each target identical active support across A/B/C, common overlap of 95% coefficient intervals, support on >=2 of 3 seed fronts per fold."
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "project": "RTJ collective",
+  "stage": 1,
+  "version": 1,
+  "base": "ff24704afaf79f0a332752fb462378d9f5deec62",
+  "scope": "Descriptive order parameters. No training, dynamics fitting, split of a recording, parameter selection using external data, or model search. No stages 2-3 before acceptance.",
+  "prior_knowledge": "A previous analysis examined subsets of these recordings for a different endpoint (local response and simulation). This protocol precedes the first computation of the present study, not first sight of the equipment or data.",
+  "sources": {
+    "experiments": [
+      1,
+      2,
+      3
+    ],
+    "N": "all present 1..30 inclusive, enumerate from ZIP metadata",
+    "power": 20,
+    "arena_diameter_cm": 40,
+    "fps": 50,
+    "exclude_first_s": 2,
+    "source_revision": "1e4e6a7744ed1882c4f0c1fe3ea3f7fbfb5951da",
+    "sha256_and_camera": "rtj/io/sweeps.py at base. Fixed historic per-camera conversion, from stages N=20..30, no refit here. Use separate reader also for N=1.",
+    "external": "N40_PWM20_D40 and N40_PWM20_D41 only after internal acceptance. Run once, separately, 25 Hz, discard 50 s used for camera envelope as in rtj/local/run_spin.py. Use 20 or 20.5 cm minus D/2 for centre-accessible radius, same 18 cm tracking filter. No change to endpoints based on this run.",
+    "exclude": [
+      "PWM10",
+      "data/single"
+    ]
+  },
+  "grid": {
+    "D_cm": 4.87,
+    "radius_cm": 17.565,
+    "contact_lt_D": 1.1,
+    "wall_clearance_lt_D": 0.25,
+    "dt_s": 0.2,
+    "valid": "Per ID at native rate: finite position and heading, radius <=18 cm, step <=0.5 cm. Work from first retained sample, every 10th or 5th sample. Tracking losses exclude vertex and incident pairs. Dynamic windows require every intervening native sample including both ends to be valid. No interpolation.",
+    "spin": "Sign of mean wrapped angle increment / dt over adjacent valid native samples after trimming. Report mean omega per ID, fail on unidentified sign.",
+    "velocity": "backward difference over 0.2 s, position at endpoint"
+  },
+  "parameters": {
+    "P1": "g(r) pooled all valid unordered pairs. 0.90 to 4.00 D, 0.05 D bins, probability per all distances divided by matching bin mass for 1,000,000 independent pairs of area-uniform points. First peak: maximum over [0.90,1.30) D, left tie, midpoint. Empty shell gives zero height, undefined location. No pairs means both undefined.",
+    "P2": "1 cm annuli [0,1)..[17,18], normalize by full annular area and eligible robot-frames. Include valid positions beyond nominal wall. Also mean radial position in cm.",
+    "P3": "fraction of valid robot-frames in wall strip",
+    "P4": "components on valid contact graph incl. singletons. Robot-weighted component size and fraction of robots in components of size >=3",
+    "P5": "fraction same sign over contact pair-frames minus mean for 1000 sign permutations fixed per recording preserving counts. Reuse labelings for block bootstrap. Primary null is the centered conditional permutation distribution. Also report P5 for RSA with matching sign counts.",
+    "P6": "average of sum_i (r_i cross v_i)/(R sum_i |v_i|) per time over valid velocities. Omit zero denominator. R is the accessible radius.",
+    "P7": "mean signed (r cross v)/|r| in wall strip separately cw,ccw. CCW positive; reflection swaps sign groups.",
+    "P8": "outside to inside transitions, / eligible pair-minutes; all, same, diff",
+    "P9": "linear quartiles and median of full runs with outside states on both ends; censor gaps and edges. 0.2 s per sample. all, same, diff.",
+    "P10": "contact pair-frames / all valid pair-frames including censored contacts",
+    "P11": "mean squared displacement over all eligible ID-starts, cm^2",
+    "P12": "sum v(t) dot v(t+lag) divided by sum |v(t)|^2 on common support",
+    "P13": "mean |v|, cm/s over eligible robot-frames",
+    "P14": "trailing mean of 10 consecutive sampled positions (2 s bins). Report radius PDF in 1 cm bins, mean radius, and trace of population covariance of centre over time per ID averaged across available IDs (cm^2).",
+    "lags_s": [
+      0.2,
+      1,
+      5,
+      10,
+      20
+    ],
+    "missing": "Undefined statistics and intervals with no finite draws are blank, never zero-filled."
+  },
+  "uncertainty": {
+    "unit": "series; one recording per series and N; no independent frames or pairs",
+    "draws": 1000,
+    "block_s": 5,
+    "method": "Circular moving blocks of 25 anchors with replacement, truncate last block to original length. One index sequence shared by all IDs and pairs. Precompute spans on original record, never cross splices. Anchor P8 at endpoint, P9 at entry, lag statistics at left endpoint, P14 at last sample. Pointwise percentile intervals [2.5%,97.5%] over finite draws. No multiplicity-adjusted inference.",
+    "rng": "numpy default_rng PCG64",
+    "time_seed": "20261221+100*series+N",
+    "permutation_seed": "16122026+100*series+N",
+    "external_series": [
+      4,
+      5
+    ]
+  },
+  "null": {
+    "uniform_pair_seed": 421,
+    "rsa_seed": "422+N",
+    "configurations": 1000,
+    "method": "Sequential area-uniform non-overlapping disks, discard and restart after 16384 proposals per disk, at most 2000 attempts per N. Conditional on completion; flag unavailable if incomplete. No fallback to a different geometry. Random labels. Same ensemble for all three series at equal N.",
+    "summary": "Mean and central 95% spread of individual static configurations for P1-P4 and P10; P5 null conditional on observed contacts as above. P5 additional RSA control uses matching counts and 1000 permutations with same seed, compared with exchangeable expectation. Static null is not a trajectory generator.",
+    "peak_guard": "Also report max of mean g on first shell for RSA. To avoid a peak-selection artifact, require direction to agree against this pooled height or location as well."
+  },
+  "decision": {
+    "eligible": [
+      "P1.peak_height",
+      "P1.peak_position",
+      "P2.mean_radius",
+      "P3.all",
+      "P4.mean_size",
+      "P4.share_ge3",
+      "P5.all",
+      "P10.all"
+    ],
+    "target": "At the same N, all three series have disjoint observed and null 95% intervals in the same direction; strict inequality, finite only. Also apply P1 peak guard. Candidate list only until review. Curves exploratory. P6-P9 and P11-P14 have no static counterpart.",
+    "trend": "Spearman rank correlation vs N across all finite stages of each series, average ties, at least three stages; identical nonzero sign required for K1. No p-value claim. For H1 also report absolute median across-series change from smallest to largest common N versus maximum across-series range at those endpoints.",
+    "K1": "At least one candidate with trend of same sign across all series. Report direction relative to RSA separately, descriptive only.",
+    "acceptance": "K0 assessed by reviewer. No stage 2 or external test before internal acceptance."
+  },
+  "clarifications": "P6, P12 and P13 expressions truncated at | in supplied Markdown. Explicit denominators, lag grid, null comparison, sign criterion, seeds, bootstrap anchors, peak shell and RSA caps specified before calculation. collective-stage1 is a sibling of collective because Git refs cannot have a file and directory of the same name."
+}

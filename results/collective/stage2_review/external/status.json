@@ -1,0 +1,11 @@
+{
+  "primary": false,
+  "secondary": false,
+  "epde_external": false,
+  "protocol_sha256": "ffac9603e53b0660c055237fbf84caf09fe594fb6f20ca3c3a645c4443544c4c",
+  "secondary_sha256": "12afa7cfb7911ca657b030277abdb52abc3a25d6c918e4d2a595a544dc5a2b55",
+  "fits_sha256": {
+    "frozen.json": "1b52d002a419afc403cef6d86e482cf48cca3dba8bf7c47ff2c7c24cc7c3ea7f",
+    "pooled.json": "9bafd1e1ff0b962b83a019f8e82809c1abfc9efc2502b721551d4c1b29480f79"
+  }
+}
