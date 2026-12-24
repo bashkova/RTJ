@@ -1,0 +1,17 @@
+{
+  "stage": 1, "date": "2026-12-23", "base": "0d8dcdc5863de685ca9c63985f24849a068f2e11",
+  "pwm": 20, "growth_series": [1,2,3], "n_first": 16, "n_last": 30, "expected_growth_records": 45,
+  "external_n": 40, "arena_diam_cm": [40,41], "step_sec": 0.2, "D_cm": 4.87,
+  "native_hz": [50,25], "discard_sec": [2,50], "radius_cap_cm": [18,18.5],
+  "sensitivity_41_cm": 18, "max_displacement_cm": 0.5, "wall_D": 0.25, "contact_D": 1.10,
+  "window_steps": 25, "q_width": 0.1, "age_s": ["[0,0.4)","[0.4,1]","(1,inf)"],
+  "min_per_type": 10, "cell_weight": "min(n_same,n_other)", "record_weight": "equal",
+  "delta_cm_s": 0.10, "seed": 20261223, "bootstrap": 1000, "permutations": 1000,
+  "min_valid_draws": 950, "min_records_interval": 3, "quantiles": [0.025,0.975],
+  "n40_descriptive_only": true, "circular_block_steps": 150,
+  "min_free_steps": 50, "min_abs_free_omega": 0.1, "jump_deg": 90,
+  "manual_min_n": 20, "manual_per_type_by_series": [34,33,33], "manual_total": 200,
+  "max_abs_error_ratio": 0.1, "max_signed_bias_gap_ratio": 0.05,
+  "rotation_equivalence": [0.9,1.1],
+  "pwm10_included": false
+}
