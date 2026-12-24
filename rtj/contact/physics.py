@@ -79,7 +79,7 @@ class Result:
 
 
 def rollout(initial, spin, radius, params, phase, noise, model='M0', value=0., tau0=1.,
-            *, trace=False):
+            *, trace=False, trace_hint=0):
     """Run a trajectory using the accepted M0 step and projection.
 
     Coordinates are in cm, time in seconds and angles in radians (+CCW).
@@ -128,13 +128,15 @@ def rollout(initial, spin, radius, params, phase, noise, model='M0', value=0., t
         _check(info)
         return info
 
-    # A deterministic second pass allocates exactly the requested trace, even
-    # in sparse or wall-only cases. Summary-only mode never allocates per edge.
-    rows = np.empty((0, 5))
+    # Optional initial capacity avoids a second pass for long dense rollouts.
+    # An underestimate is harmless. The kernel always counts all events.
+    if not isinstance(trace_hint,int) or trace_hint < 0:
+        raise ValueError('Trace capacity must be a nonnegative integer')
+    rows = np.empty((trace_hint if trace else 0, 5))
     peak = run(rows)
     count = int(stats[0])
-    if trace and count:
+    if trace and count>len(rows):
         rows = np.empty((count, 5))
         if run(rows) != peak or stats[0] != count:
             raise RuntimeError('Non-reproducible contact trace')
-    return Result(pos, angle, omega, peak, count, *stats[1:].tolist(), rows if trace else None)
+    return Result(pos, angle, omega, peak, count, *stats[1:].tolist(), rows[:count] if trace else None)
