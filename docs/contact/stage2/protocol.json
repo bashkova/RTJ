@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-24",
+  "stage1": "72c6a2ab5959f30fc9cedfdf1325a48b7c3f5fab",
+  "spec_pdf_sha256": "9a6fdabf2d68b732c04605ac30c0dfd7f6871c4bf6abe810aa5d10d59670d0e2",
+  "train_pwm": 20,
+  "held": {
+    "A": 3,
+    "B": 2,
+    "C": 1
+  },
+  "own_n": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "calibration_n": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "seed": 20261224,
+  "replicates": 50,
+  "noise": "gaussian",
+  "D_cm": 4.87,
+  "dt_s": 0.2,
+  "substep_s": 0.02,
+  "projection_tolerance_cm": 1e-8,
+  "grids": {
+    "M3": [
+      0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1
+    ],
+    "M4": [
+      0,
+      0.02,
+      0.05,
+      0.1,
+      0.2,
+      0.5,
+      1
+    ],
+    "M4w": [
+      0,
+      0.02,
+      0.05,
+      0.1,
+      0.2,
+      0.5,
+      1
+    ]
+  },
+  "tau0_s": 1,
+  "tau_sensitivity_s": [
+    0.5,
+    2
+  ],
+  "contact_d": 1.1,
+  "long_steps": 5,
+  "weak_below_per_split": 30,
+  "weak_below_per_series": 10,
+  "targets": {
+    "M3": [
+      "contact",
+      "long_contact",
+      "speed"
+    ],
+    "M4": [
+      "contact",
+      "long_contact",
+      "speed",
+      "omega"
+    ],
+    "M4w": [
+      "contact",
+      "long_contact",
+      "speed",
+      "omega"
+    ]
+  },
+  "min_finite_for_conditional": 5,
+  "min_free_wall": 50,
+  "min_reference_rad_s": 0.1,
+  "ratio_bounds": [
+    0.9,
+    1.1
+  ],
+  "min_replicates_ratio": 25,
+  "alpha": 0.1,
+  "quantile": "linear",
+  "external": [
+    "N30_PWM10_D41",
+    "N40_PWM10_D40",
+    "N40_PWM10_D41"
+  ],
+  "axes_required": [
+    "N40_PWM20_D40",
+    "N40_PWM20_D41",
+    "N30_PWM10_D41",
+    "N40_PWM10_D40",
+    "N40_PWM10_D41",
+    "N1_PWM10"
+  ],
+  "axes": {
+    "count": 3,
+    "pixels": 5,
+    "cm": 0.1,
+    "min_deg": 10,
+    "max_deg": 150
+  },
+  "pwm10": {
+    "min_free_triples": 10,
+    "wall_clearance_d": 1,
+    "neighbor_d": 1.5
+  },
+  "test_targets": [
+    "U_cw",
+    "U_ccw",
+    "q",
+    "C"
+  ],
+  "max_p4_ratio": 1.1,
+  "tie_relative": 0.05
+}
