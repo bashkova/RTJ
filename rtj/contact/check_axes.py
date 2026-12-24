@@ -15,6 +15,7 @@ not establish tracking accuracy, certify missing sources, or approve a stage.
 import argparse
 import csv
 from collections import defaultdict
+import json
 import math
 from pathlib import Path
 import sys
@@ -131,6 +132,30 @@ def check_csv(path):
         if len(set(header)) != len(header) or not set(FIELDS).issubset(header):
             raise ValueError('Expected unique columns including ' + ','.join(FIELDS))
         return audit(reader)
+
+
+def verified_axes(path):
+    """Return sign multipliers only for a complete stage 2 match file.
+
+    Recompute agreement from the original CSV. A summary or a successful
+    diagnostic command on a subset of sources cannot open the external gate.
+    Manual matching, timing and selection of free steps are separate checks.
+    """
+    spec = Path(__file__).resolve().parents[2] / 'docs/contact/stage2/protocol.json'
+    protocol = json.loads(spec.read_text(encoding='utf-8'))
+    sources = protocol['axes_required']
+    thresholds = dict(count=MIN_INTERVALS, pixels=MIN_PIXELS, cm=MIN_CM,
+                      min_deg=ANGLE_RANGE[0], max_deg=ANGLE_RANGE[1])
+    if len(sources) != 6 or len(set(sources)) != 6 or protocol['axes'] != thresholds:
+        raise ValueError('Inconsistent stage 2 axes protocol')
+    reports = {r['source']: r for r in check_csv(path)}
+    if set(reports) != set(sources):
+        raise ValueError(f'Source mismatch, missing {sorted(set(sources) - reports.keys())}, '
+                         f'unexpected {sorted(reports.keys() - set(sources))}')
+    unresolved = [s for s in sources if reports[s]['status'] != 'resolved']
+    if unresolved:
+        raise ValueError(f'Unresolved axes for {unresolved}')
+    return {s: {k: reports[s][k] for k in ('y_sign', 'theta_sign')} for s in sources}
 
 
 def _write(reports, file):

@@ -125,3 +125,76 @@ def test_csv_input_and_cli_status(tmp_path, capsys):
     with pytest.raises(SystemExit) as exc:
         main([str(file)])
     assert exc.value.code == 2
+
+
+def test_protocol_requires_exactly_six_resolved_sources(tmp_path):
+    from rtj.contact.check_axes import verified_axes
+
+    # Synthetic timing, displacements and angles, independent of the manifest.
+    sources = ('N40_PWM20_D40', 'N40_PWM20_D41', 'N30_PWM10_D41',
+               'N40_PWM10_D40', 'N40_PWM10_D41', 'N1_PWM10')
+    rows = [r for s in sources for r in _rows(s, -1, 1 if s == 'N1_PWM10' else -1)]
+    path = tmp_path / 'matches.csv'
+
+    def verify(sample):
+        with path.open('w', encoding='utf-8', newline='') as stream:
+            writer = csv.DictWriter(stream, fieldnames=FIELDS)
+            writer.writeheader()
+            writer.writerows(sample)
+        return verified_axes(path)
+
+    mapping = verify(rows[::-1])
+    assert mapping == {s: {'y_sign': -1, 'theta_sign': 1 if s == 'N1_PWM10' else -1}
+                       for s in sources}
+    for bad in (rows[3:], rows + _rows('extra'), rows[3:] + _rows('wrong')):
+        with pytest.raises(ValueError, match='Source mismatch'):
+            verify(bad)
+    with pytest.raises(ValueError, match='Unresolved axes.*N1_PWM10'):
+        verify(rows[:-1])
+    with pytest.raises(ValueError, match='Unresolved axes.*N40_PWM20_D40'):
+        verify([dict(rows[0], x1_px=90)] + rows[1:])
+
+
+def test_native_free_triples_check_every_frame_and_all_ids():
+    import numpy as np
+    from rtj.contact.free_anchors import free_anchors
+
+    d, radius, stride = 4.87, 17.565, 4
+    pos = np.zeros((23, 3, 2))
+    pos[:, 0, 0] = 1.5 * d
+    pos[:, 2, 1] = -radius  # A distant neighbour at the wall does not disqualify focal ID 1.
+    valid = np.ones(pos.shape[:2], dtype=bool)
+
+    def anchor():
+        return free_anchors(pos, valid, radius, stride, 1).tolist()
+
+    assert anchor() == [4, 8, 12, 16]
+    assert free_anchors(pos, valid, radius, stride, 2).size == 0
+    valid[8, 2] = False  # Includes the endpoints of both steps.
+    assert anchor() == [16]
+    valid[8, 2] = True
+    pos[5, 0, 0] -= 1e-5  # A neighbour comes close only between samples.
+    assert anchor() == [12, 16]
+    pos[5, 0, 0] = np.nan
+    assert anchor() == [12, 16]
+    pos[5, 0, 0] = 1.5 * d
+    pos[17, 1, 1] = radius - d
+    assert anchor() == [4, 8, 12]
+    pos[17, 1, 1] -= 1e-5
+    assert anchor() == [4, 8, 12, 16]
+
+
+def test_native_free_triples_solo_and_short_recording():
+    import numpy as np
+    from rtj.contact.free_anchors import free_anchors
+
+    pos = np.zeros((13, 1, 2))
+    valid = np.ones((13, 1), dtype=bool)
+    assert free_anchors(pos, valid, 18., 1, 0).tolist() == list(range(1, 12))
+    assert free_anchors(pos, valid, 18., 6, 0).tolist() == [6]
+    assert free_anchors(pos, valid, 18., 7, 0).size == 0
+    assert free_anchors(pos, ~valid, 18., 1, 0).size == 0
+    for args in ((valid, 18., 0, 0), (valid, 18., 1, 1), (valid, np.nan, 1, 0),
+                 (valid, 18., 2.5, 0), (valid[:, 0], 18., 1, 0), (valid * np.nan, 18., 1, 0)):
+        with pytest.raises(ValueError):
+            free_anchors(pos, *args)
