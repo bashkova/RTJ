@@ -1,0 +1,5 @@
+model,win,wall_40,p4_control,rotation,status,total_loss
+M0,baseline,fail,pass,pass,baseline,50.320514283344551
+M3,fail,fail,pass,pass,fail,50.320514283344551
+M4,fail,fail,fail,pass,fail,46.242366651243145
+M4w,fail,fail,fail,pass,fail,74.19687033558948
