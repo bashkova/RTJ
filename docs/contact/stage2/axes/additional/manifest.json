@@ -1,0 +1,114 @@
+{
+  "R2_1": {
+    "name": "02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_2_exp_1].MP4",
+    "path": "/Robot_2/PWM_10/02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_2_exp_1].MP4",
+    "size": 473977099,
+    "channels": {
+      "ang": "f56df2f4f5484d571b075b733d48b332b0841514e67392b4aecbd0c0e903b6d5",
+      "time": "a80d10e0550b06d9ccdd0cb42c836ee7637865050ff3684716da8383e6bdfb68",
+      "x": "07bd57ad0f49f8d05125debce84b8fafc314f7909c89b58129c63b190388a381",
+      "x_scaled": "9134438fe15ed9d0e7edf83cb54d7ac9ee6d74e3354915484c12e950e39b91c5",
+      "y": "8159437e14370aec872961686bad23c546158846ec17d91bc5b19f98191487f4",
+      "y_scaled": "bf8084af47ae9f400ba345dc409b0573e2ea2a38f9fda6a7096709e36e3762ce"
+    },
+    "parts": [
+      [
+        0,
+        50331648,
+        "dbb7610038bbf2a49e6c93194781a8ce04158313d7cea78f01a633c3725e3cea"
+      ],
+      [
+        473911563,
+        65536,
+        "be1a33488672763cbdc4fbf38598001ca452eb5c9c3328474efc72cc5154e480"
+      ]
+    ],
+    "marker": 38,
+    "frames": 1596,
+    "sha256_catalog_mp4": "ca4eaa3774bea433465e8c6ccaa9ea5e1374e520c4f5a6a57caf18c794be4109"
+  },
+  "R3_1": {
+    "name": "02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_1].MP4",
+    "path": "/Robot_3/PWM_10/02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_1].MP4",
+    "size": 478171527,
+    "channels": {
+      "ang": "6a13a3fda4f83ccd5a4917829b4970f9f82d9597765017732071c1b25e94283b",
+      "time": "a80d10e0550b06d9ccdd0cb42c836ee7637865050ff3684716da8383e6bdfb68",
+      "x": "8b901264667ebe9e1266e6ddca4e5c47c806e9fb9cba75ea8506fa833fd4d8f4",
+      "x_scaled": "ccec26f8077fa163438560d698b66c656feb22e2d53a09d7ed237356457a792d",
+      "y": "afaf87dea07419eae1660f7a7a5787d1ad7db5adbbe933a239e7129c06d49a52",
+      "y_scaled": "651c80a70a399f82ed22a2ec4f754a55b98332127d2810b474bf6f2e934d0c63"
+    },
+    "parts": [
+      [
+        0,
+        50331648,
+        "bbca124e8f2f0a4f378fd53d3b0254c3b567bfdeb87c3d410de65e5be8b4f91f"
+      ],
+      [
+        478105991,
+        65536,
+        "cac6b1799b4aeb5c584fb9ad261cc4e4e0b3741096504771074bd0dafb76ff00"
+      ]
+    ],
+    "marker": 18,
+    "frames": 1608,
+    "sha256_catalog_mp4": "1e0f6bb962b3f2e607127e8eadaddf2831ab9839a59efb89be3703192e8f99b3"
+  },
+  "R3_2": {
+    "name": "02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_2].MP4",
+    "path": "/Robot_3/PWM_10/02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_2].MP4",
+    "size": 465588431,
+    "channels": {
+      "ang": "ec961f68d1105b541430ec622b35968cf66fafa40daaa5b3543370f4861a632c",
+      "time": "a80d10e0550b06d9ccdd0cb42c836ee7637865050ff3684716da8383e6bdfb68",
+      "x": "e8a3a547685d02b40acb2e782903100e34c46363bfa9763b639e71293b553dfc",
+      "x_scaled": "35607148ce49317c4aeff1f03558549062470c7f8905ed879683b67af57b2ec2",
+      "y": "40c659dd69aafc09463ddb05ce6d4aa530388dccfbee60f9da666f335894c16c",
+      "y_scaled": "ce3e017eff5e4e1e265a3347d9fcdeffd6d45c87924c164b5c76035e72733140"
+    },
+    "parts": [
+      [
+        0,
+        50331648,
+        "5a115971dd083939bd3b3032807afc7b0d34cd57670d6926546d1eaa0a060d3a"
+      ],
+      [
+        465522895,
+        65536,
+        "7b3c9a2cc04467e8fa2878f4dbdb61583e87fe81ea5b6bf2d0c5608b5f571824"
+      ]
+    ],
+    "marker": 18,
+    "frames": 1584,
+    "sha256_catalog_mp4": "03c8c9edba4121fa18233402d40031394f989730661ca4a73f06a7c400b47980"
+  },
+  "R3_3": {
+    "name": "02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_3].MP4",
+    "path": "/Robot_3/PWM_10/02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_3].MP4",
+    "size": 478171655,
+    "channels": {
+      "ang": "19d13bb16be96fcb99a78d730ba6fda9a98d771e5c5bbf4ed45b0898e59e90de",
+      "time": "a80d10e0550b06d9ccdd0cb42c836ee7637865050ff3684716da8383e6bdfb68",
+      "x": "88050712d1d999529cfa7453c7c210fbc5481a85c3fd7a415fe24a62fc800a1c",
+      "x_scaled": "17af275166e969a471b09a8ebbc8d8e8665e445cce8c8e53f75b4f3507cf0faf",
+      "y": "795cc062c3305ab9f42972703e69f774536c4becd853d0ad1c9bea7b682f6b1c",
+      "y_scaled": "d2a34786b5649d579a5d152586efed44eb369153238aa5b0cd2e7c04620c5323"
+    },
+    "parts": [
+      [
+        0,
+        50331648,
+        "0ba6ff33455abadf4467e3c44202824f7f3c9edbadd3d539c9894d16c6489856"
+      ],
+      [
+        478106119,
+        65536,
+        "18a71417f2cf68fabbdf61f718f8e7bac4ffcc1d6cf5fcad9672627718ad7b24"
+      ]
+    ],
+    "marker": 18,
+    "frames": 1620,
+    "sha256_catalog_mp4": "b2d09c87e09a82e6fa392cd31854fe1e71117b279d863f277eab09afeeea2570"
+  }
+}

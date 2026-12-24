@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-24",
+  "base_commit": "182a096a505f9abae623dfd564cd185b73aea755",
+  "protocol_sha256": "a819da623431a11f5661e8dd38a4ca41711aff74d4c29c9be7d461ff333ced0c",
+  "protocol_md_sha256": "3ab54e27544fa86bcd7892a083da91ecb29905bcaec87782728ea1a5faf5c3e9",
+  "base_support": "missing_spin",
+  "external_outcomes_seen": false,
+  "additional_solo": {
+    "Robot_2": [
+      "N1_PWM10_R2_1"
+    ],
+    "Robot_3": [
+      "N1_PWM10_R3_1",
+      "N1_PWM10_R3_2",
+      "N1_PWM10_R3_3"
+    ]
+  },
+  "solo_fps": 25,
+  "skip_initial_samples": 7,
+  "mask_max_displacement_cm": 0.5,
+  "repeated_robot_fit": "pool eligible triples within robot, never cross boundaries",
+  "sampling": "uniform among robots of each sign",
+  "calibration_lead_s": 50,
+  "external_seed_prefix": 20261224,
+  "record_code": {
+    "N30_PWM10_D41": 6,
+    "N40_PWM10_D40": 7,
+    "N40_PWM10_D41": 8
+  },
+  "external_valid_limit_cm": {
+    "N30_PWM10_D41": 18.5,
+    "N40_PWM10_D40": 18,
+    "N40_PWM10_D41": 18.5
+  },
+  "contact_source": "tables/training_selection.json",
+  "spin_gate": "tables/rotation_selected.csv"
+}

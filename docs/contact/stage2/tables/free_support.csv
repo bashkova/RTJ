@@ -1,0 +1,5 @@
+label,eligible_triples,max_per_id,ids_with_triples,ids_with_10,cw,ccw
+N1_PWM10,297,297,1,1,1,0
+N30_PWM10_D41,5,3,2,0,0,0
+N40_PWM10_D40,0,0,0,0,0,0
+N40_PWM10_D41,0,0,0,0,0,0

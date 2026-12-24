@@ -1,0 +1,143 @@
+{
+  "axes": {
+    "N1_PWM10": {
+      "theta_sign": -1,
+      "y_sign": -1
+    },
+    "N1_PWM10_R2_1": {
+      "theta_sign": -1,
+      "y_sign": -1
+    },
+    "N1_PWM10_R3_1": {
+      "theta_sign": -1,
+      "y_sign": -1
+    },
+    "N1_PWM10_R3_2": {
+      "theta_sign": -1,
+      "y_sign": -1
+    },
+    "N1_PWM10_R3_3": {
+      "theta_sign": -1,
+      "y_sign": -1
+    },
+    "N30_PWM10_D41": {
+      "theta_sign": -1,
+      "y_sign": -1
+    },
+    "N40_PWM10_D40": {
+      "theta_sign": -1,
+      "y_sign": -1
+    },
+    "N40_PWM10_D41": {
+      "theta_sign": -1,
+      "y_sign": -1
+    },
+    "N40_PWM20_D40": {
+      "theta_sign": -1,
+      "y_sign": -1
+    },
+    "N40_PWM20_D41": {
+      "theta_sign": -1,
+      "y_sign": -1
+    }
+  },
+  "contact": {
+    "A": {
+      "M3": 0.0,
+      "M4": 0.0,
+      "M4w": 0.05
+    },
+    "B": {
+      "M3": 0.0,
+      "M4": 0.05,
+      "M4w": 0.05
+    },
+    "C": {
+      "M3": 0.0,
+      "M4": 0.0,
+      "M4w": 0.02
+    }
+  },
+  "noise": "gaussian",
+  "profiles": [
+    {
+      "count": 297,
+      "id": 12,
+      "label": "Robot_1",
+      "n": 1,
+      "params": [
+        0.4324102560699731,
+        -0.08410867692426192,
+        -0.14822770395004725,
+        -3.433975970184618,
+        0.2561161949594713
+      ],
+      "sdw": 0.9202197459038044,
+      "sigma": 1.6049600711760912,
+      "spin": -1
+    },
+    {
+      "count": 295,
+      "id": 38,
+      "label": "Robot_2",
+      "n": 1,
+      "params": [
+        0.4800627784903487,
+        2.4819002163800974,
+        -1.3589261841376645,
+        -4.438879037645759,
+        0.11887306697807012
+      ],
+      "sdw": 1.1410372226358119,
+      "sigma": 1.6794677858252394,
+      "spin": -1
+    },
+    {
+      "count": 891,
+      "id": 18,
+      "label": "Robot_3",
+      "n": 1,
+      "params": [
+        0.5318459757975673,
+        0.03183427978255542,
+        -0.4012205729310851,
+        2.2356593008268826,
+        0.3142287448457267
+      ],
+      "sdw": 0.5020692478852028,
+      "sigma": 0.8133740283488076,
+      "spin": 1
+    }
+  ],
+  "seeds": {
+    "N30_PWM10_D41": 6,
+    "N40_PWM10_D40": 7,
+    "N40_PWM10_D41": 8
+  },
+  "source_files": {
+    "data_ang_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_2_exp_1].MP4.csv": "f56df2f4f5484d571b075b733d48b332b0841514e67392b4aecbd0c0e903b6d5",
+    "data_ang_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_1].MP4.csv": "6a13a3fda4f83ccd5a4917829b4970f9f82d9597765017732071c1b25e94283b",
+    "data_ang_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_2].MP4.csv": "ec961f68d1105b541430ec622b35968cf66fafa40daaa5b3543370f4861a632c",
+    "data_ang_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_3].MP4.csv": "19d13bb16be96fcb99a78d730ba6fda9a98d771e5c5bbf4ed45b0898e59e90de",
+    "data_time_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_2_exp_1].MP4.csv": "a80d10e0550b06d9ccdd0cb42c836ee7637865050ff3684716da8383e6bdfb68",
+    "data_time_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_1].MP4.csv": "a80d10e0550b06d9ccdd0cb42c836ee7637865050ff3684716da8383e6bdfb68",
+    "data_time_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_2].MP4.csv": "a80d10e0550b06d9ccdd0cb42c836ee7637865050ff3684716da8383e6bdfb68",
+    "data_time_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_3].MP4.csv": "a80d10e0550b06d9ccdd0cb42c836ee7637865050ff3684716da8383e6bdfb68",
+    "data_x_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_2_exp_1].MP4.csv": "07bd57ad0f49f8d05125debce84b8fafc314f7909c89b58129c63b190388a381",
+    "data_x_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_1].MP4.csv": "8b901264667ebe9e1266e6ddca4e5c47c806e9fb9cba75ea8506fa833fd4d8f4",
+    "data_x_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_2].MP4.csv": "e8a3a547685d02b40acb2e782903100e34c46363bfa9763b639e71293b553dfc",
+    "data_x_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_3].MP4.csv": "88050712d1d999529cfa7453c7c210fbc5481a85c3fd7a415fe24a62fc800a1c",
+    "data_x_scaled_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_2_exp_1].MP4.csv": "9134438fe15ed9d0e7edf83cb54d7ac9ee6d74e3354915484c12e950e39b91c5",
+    "data_x_scaled_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_1].MP4.csv": "ccec26f8077fa163438560d698b66c656feb22e2d53a09d7ed237356457a792d",
+    "data_x_scaled_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_2].MP4.csv": "35607148ce49317c4aeff1f03558549062470c7f8905ed879683b67af57b2ec2",
+    "data_x_scaled_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_3].MP4.csv": "17af275166e969a471b09a8ebbc8d8e8665e445cce8c8e53f75b4f3507cf0faf",
+    "data_y_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_2_exp_1].MP4.csv": "8159437e14370aec872961686bad23c546158846ec17d91bc5b19f98191487f4",
+    "data_y_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_1].MP4.csv": "afaf87dea07419eae1660f7a7a5787d1ad7db5adbbe933a239e7129c06d49a52",
+    "data_y_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_2].MP4.csv": "40c659dd69aafc09463ddb05ce6d4aa530388dccfbee60f9da666f335894c16c",
+    "data_y_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_3].MP4.csv": "795cc062c3305ab9f42972703e69f774536c4becd853d0ad1c9bea7b682f6b1c",
+    "data_y_scaled_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_2_exp_1].MP4.csv": "bf8084af47ae9f400ba345dc409b0573e2ea2a38f9fda6a7096709e36e3762ce",
+    "data_y_scaled_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_1].MP4.csv": "651c80a70a399f82ed22a2ec4f754a55b98332127d2810b474bf6f2e934d0c63",
+    "data_y_scaled_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_2].MP4.csv": "ce3e017eff5e4e1e265a3347d9fcdeffd6d45c87924c164b5c76035e72733140",
+    "data_y_scaled_02_62_[Cylindrically_shaped_bot_N_1_PWM_10_Robot_3_exp_3].MP4.csv": "d2a34786b5649d579a5d152586efed44eb369153238aa5b0cd2e7c04620c5323"
+  }
+}
