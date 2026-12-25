@@ -1,0 +1,4 @@
+kind,isolated,train_known,high_isolated,known_upper,J_upper,pairs_upper,robots_upper,cw_upper,ccw_upper,impossible,status
+cw+ccw,0,0,0,0,0,0,0,0,0,"known,pairs,robots,cw,ccw,J",fail
+cw+cw,0,0,0,0,,0,0,0,0,"known,pairs,robots",fail
+ccw+ccw,0,0,0,0,,0,0,0,0,"known,pairs,robots",fail

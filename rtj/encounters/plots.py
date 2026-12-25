@@ -111,9 +111,9 @@ def _wall(tracking, path):
                 color=color, label=f'Серия {s}')
     ax.set(xlim=(.5, 30.5), xticks=[1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30],
            xlabel='Число роботов в арене, N', ylabel='Доля времени, %')
-    ax.set_ylim(bottom=0)
+    ax.set_ylim(0, rates.max().max() * 1.18)
     ax.grid(axis='y', color=GRID)
-    ax.legend(loc='upper left', frameon=False, ncol=3)
+    ax.legend(loc='upper right', frameon=False, ncol=3)
     _save(fig, path, 'Шаг 0,2 с. У каждого наблюдения одного робота одинаковый вес. Штриховая линия отделяет стадии, где не оценивали исходы встреч.')
 
 
